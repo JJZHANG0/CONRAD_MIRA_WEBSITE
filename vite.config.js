@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
-const pages = ['index', 'product', 'technology', 'applications', 'impact', 'team', 'explore', 'contact'];
+const pages = ['index', 'prototype', 'configure', 'product', 'technology', 'applications', 'impact', 'team', 'explore', 'contact'];
 export default defineConfig({
   base: './',
   build: {
