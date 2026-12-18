@@ -91,15 +91,12 @@ export function assemble(cad) {
     box(housing,navy,s*122,133,-166,44,15,12,4)
   }
   // Decals follow the hull and move with the housing during separation.
-  const canvas=document.createElement('canvas')
-  canvas.width=1024; canvas.height=160
-  const ctx=canvas.getContext('2d')
-  ctx.font='bold 108px Arial'; ctx.textAlign='center'; ctx.fillStyle='#082235'
-  ctx.fillText('POOL SENTINEL',512,122)
-  const decal=new T.CanvasTexture(canvas)
+  const decal=new T.TextureLoader().load('./pool-sentinel.png')
   decal.colorSpace=T.SRGBColorSpace
-  const ink=new T.MeshBasicMaterial({map:decal,transparent:true})
-  for(const s of [-1,1])add(housing,new T.PlaneGeometry(159,25),ink,158*s,135,0).rotation.y=s*Math.PI/2
+  decal.offset.set(.1,.125)
+  decal.repeat.set(.795,.73)
+  const ink=new T.MeshBasicMaterial({map:decal,transparent:true,toneMapped:false})
+  for(const s of [-1,1])add(housing,new T.PlaneGeometry(112,35),ink,158*s,135,0).rotation.y=s*Math.PI/2
   box(roof,steel,0,156,0,296,9,316,4)
   box(roof,navy,0,161,0,290,5,310,3)
   for(let i=0;i<8;i++) for(let j=0;j<8;j++){
@@ -167,20 +164,20 @@ async function mount(el) {
   scene.add(boat)
   let w,h,time=0,offset=0,angle=0,pointer=null,last=0,open=0,visible=false,raf=0
   const section=el.closest('section')
+  const inspecting=el.classList.contains('rf-device')
   const motion=touring?null:el.closest('.af-window')?null:section.querySelector('[data-motion]')
   let paused=reduced.matches
-  if(!motion&&!touring)paused=section.querySelector('[data-motion]')?.getAttribute('aria-pressed')==='true'
-  if(!motion)section.addEventListener("carouselpause",e=>{paused=e.detail;request()})
+  if(el.closest('.af-window'))paused=section.querySelector('[data-motion]')?.getAttribute('aria-pressed')==='true'
+  if(!motion&&!inspecting)section.addEventListener("carouselpause",e=>{paused=e.detail;request()})
   let resolution=1.6,weighted=16,count=0
-  const inspect=section.querySelector('[data-stern]')
-  if(inspect)boat.rotation.order="YXZ"
+  if(inspecting)boat.rotation.order="YXZ"
   let stern=0
-  inspect?.addEventListener('click',()=>{
-    const next=inspect.getAttribute('aria-pressed')!=='true'
-    inspect.setAttribute('aria-pressed',next)
-    offset=next?Math.atan2(1030,-810)-.18:0
+  function pose(){
+    offset=el.dataset.pose==='stern'?Math.atan2(1030,-810)-.18:el.dataset.pose==='expanded'?-.42:0
+    pointer=null
     request()
-  })
+  }
+  if(inspecting)new MutationObserver(pose).observe(el,{attributes:true,attributeFilter:['data-pose']})
   const drawing=renderer.domElement
   drawing.setAttribute('aria-hidden','true')
   el.append(drawing)
@@ -190,7 +187,7 @@ async function mount(el) {
     renderer.setPixelRatio(Math.min(resolution,devicePixelRatio,Math.sqrt(2350000/(w*h))))
     renderer.setSize(w,h,false)
     const mobile=w<800
-    const scale=touring?Math.min(w,h)/630:hero?Math.min(w*(mobile?.79:.455),h*(mobile?.87:.79))/530:Math.min(w*.84,h*(section.querySelector('[data-split]')?.93:1.19))/570
+    const scale=touring?Math.min(w,h)/630:hero?Math.min(w*(mobile?.79:.455),h*(mobile?.87:.79))/530:inspecting?Math.min(w*.92/550,h*.96/455):Math.min(w*.84,h*1.19)/570
     const x=hero&&!mobile?.69:.5, y=hero?(mobile?.55:.49):.515
     camera.left=-x*w/scale;camera.right=(1-x)*w/scale
     camera.top=y*h/scale;camera.bottom=(y-1)*h/scale
@@ -203,7 +200,7 @@ async function mount(el) {
   }
   function draw(now){
     raf=0
-    const dt=Math.min(.065,(now-last)*.001);last=now
+    const dt=Math.min(.08,(now-last)*.001);last=now
     if(!paused && !pointer){
       time+=dt
       weighted=.94*weighted+.06*dt*1000
@@ -213,12 +210,18 @@ async function mount(el) {
       }
     }
     if(touring)paused=el.stationary
-    const goal=Number(el.dataset.open||0)
+    const goal=Number(el.dataset.pose==='expanded')
     const blend=reduced.matches?1:1-Math.exp(-dt*6)
     open+=(goal-open)*blend
     angle+=(offset-angle)*blend
-    const rear=Number(inspect?.getAttribute('aria-pressed')==='true')
+    const rear=Number(el.dataset.pose==='stern')
     stern+=(rear-stern)*blend
+    if(inspecting){
+      const scale=Math.min(w*.92/550,h*.96/455)
+      const expandedScale=Math.min(w*.92/565,h*.94/655)
+      const sternScale=Math.min(w*.82/375,h*.81/339)
+      boat.scale.setScalar(1 + (expandedScale/scale-1)*open + (sternScale/scale-1)*stern)
+    }
     boat.rotation.x=-stern*.49
     boat.rotation.y=angle+(hero?-.08:.18)+.105*Math.sin(time*.42)
     if(touring){
@@ -226,7 +229,7 @@ async function mount(el) {
       if(visible)el.parentElement.querySelector('.ps-fallback')?.setAttribute('visibility','hidden')
     }
     boat.rotation.z=.01*Math.sin(time*.83)
-    boat.position.y=3.5*Math.sin(time*1.13)+stern*4
+    boat.position.y=3.5*Math.sin(time*1.13)+stern*4+(inspecting? 68*(1-boat.scale.x)-26*open-13 : 0)
     for(const {group,lift,rest} of levels)group.position.y=rest+open*lift
     if(el.dataset.tint)glow.color.set(el.dataset.tint)
     sea?.update(time)
@@ -250,12 +253,13 @@ async function mount(el) {
     request()
   })
   drawing.addEventListener('lostpointercapture',()=>{pointer=null;request()})
-  section.querySelector('[data-reset]')?.addEventListener('click',()=>{offset=0;inspect?.setAttribute('aria-pressed','false');request()})
+  section.querySelector('[data-reset]')?.addEventListener('click',()=>{offset=0;request()})
   el.addEventListener('routepose',request)
-  new MutationObserver(request).observe(el,{attributes:true,attributeFilter:['data-open','data-tint']})
+  new MutationObserver(request).observe(el,{attributes:true,attributeFilter:['data-tint']})
   new ResizeObserver(resize).observe(el)
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(el)
   document.addEventListener('visibilitychange',request)
+  if(inspecting)pose()
   resize()
 }
 const lazy=new IntersectionObserver(entries=>{
@@ -263,7 +267,7 @@ const lazy=new IntersectionObserver(entries=>{
     lazy.unobserve(entry.target)
     mount(entry.target).catch(error=>{
       entry.target.classList.add('offline')
-      entry.target.closest('section').querySelectorAll('[data-reset],[data-split],[data-stern],.af-hero-foot>div,.af-preview [data-motion]').forEach(b=>b.hidden=true)
+      entry.target.closest('section').querySelectorAll('[data-reset],.af-hero-foot>div,.rf-rotate').forEach(b=>b.hidden=true)
       console.warn('Showing the static product view',error)
     })
   }

@@ -17,7 +17,9 @@ const shrimp=`<g class="ps-shrimp" stroke-linecap="round">
  <circle cx="-42" cy="-6" r="4.6" fill="#021e2f" stroke="#ffdabc"/><circle cx="-43" cy="-7" r="1.4" fill="white"/>
  ${times(8,j=>`<path d="M${-35+j*7} 5l-7 ${9+j%3} -10 7" stroke="#ffc3a5" fill="none" stroke-width="1.65"/>`)}
  </g>`
-const fish='<path d="M-27 0Q-14-15 13-5L26-12L23 0L26 11L12 5Q-10 16-27 0" fill="url(#fish)"/><path d="M-12-6L-2-13L6-6M-10 3L2 12V4" fill="#47aaaf"/><circle cx="-16" cy="-2" r="2.4" fill="#092f4c"/>'
+const fish=(i=0)=>`<g class="ps-fish" style="--lag:${-i*.79}s;--pace:${4.3+i%4*.38}s">
+ <path class="ps-tail" d="M10-4L26-12L23 0L26 11L10 4Z" fill="#70b0cc"/>
+ <path d="M-27 0Q-14-15 13-5L15 0L13 5Q-10 16-27 0" fill="url(#fish)"/><path d="M-12-6L-2-13L6-6M-10 3L2 12V4" fill="#47aaaf"/><circle cx="-16" cy="-2" r="2.4" fill="#092f4c"/></g>`
 function city(){
  return times(26,j=>{
  const h=35+(j*79%106),x=j*34-25
@@ -57,8 +59,8 @@ export function landscape(i){
   city(),forest+place(630,173,1.1,`<path d="M-90-40H146V2H-90Z" fill="#637e8e"/>${times(6,j=>`<path d="M${j*40-86} 0v-38h31V0" fill="#163d51"/><path d="M${j*40-84}-31l-10 43h41l-3-43" fill="#aff2ff" opacity=".7"/>`)}<path d="M-100-42H153" stroke="#c4dcd5" stroke-width="6"/>`),treatment()][i]
  const below=[
   place(228,417,1.22,shrimp,-9)+`<g transform="translate(488 427) scale(-.93 .93) rotate(-13)">${shrimp}</g>`+place(644,388,.75,shrimp,9),
-  `<path class="ps-plume" d="M452 344Q573 404 398 428T237 520H635Q749 408 712 341Z" fill="url(#effluent)" opacity=".7" filter="url(#rough)"/>${times(130,j=>`<circle cx="${497+186*Math.sin(j*.33)}" cy="${350+(j*23)%145}" r="${j%4+1}" fill="#edba79" opacity=".44"/>`)}`+place(117,415,1.5,fish,8)+place(190,448,.84,fish),
-  times(13,j=>place(102+(j*73)%600,379+Math.sin(j*1.9)*20+j*5,.66+j%4*.18,fish,-8))+`<path d="M0 410Q217 383 401 414T800 410V520H0" fill="#2755ac" opacity=".18"/>`,
+  `<path class="ps-plume" d="M452 344Q573 404 398 428T237 520H635Q749 408 712 341Z" fill="url(#effluent)" opacity=".7" filter="url(#rough)"/>${times(130,j=>`<circle cx="${497+186*Math.sin(j*.33)}" cy="${350+(j*23)%145}" r="${j%4+1}" fill="#edba79" opacity=".44"/>`)}`+place(117,415,1.5,fish(0),8)+place(190,448,.84,fish(2)),
+  times(13,j=>place(102+(j*73)%600,379+Math.sin(j*1.9)*20+j*5,.66+j%4*.18,fish(j),-8))+`<path d="M0 410Q217 383 401 414T800 410V520H0" fill="#2755ac" opacity=".18"/>`,
   times(5,j=>place(105+j*148,499,1,`<path d="M-52 4V-9H52V4" stroke="#99d1d7" stroke-width="4" fill="#153344"/>${times(30,k=>`<circle class="ps-bubble" cx="${Math.cos(k)*48}" cy="${-k*4-10}" r="${2+k%5}" fill="#aaddff18" stroke="#b0faff" opacity=".58" style="animation-delay:-${k*.38}s"/>`)}`))
  ][i]
  return `<svg viewBox="0 0 800 520" class="ps-section-art" aria-hidden="true"><defs>
@@ -111,9 +113,6 @@ export function route(stage){
    stage.classList.toggle('still',!running)
    if(running&&!frame){last=performance.now();frame=requestAnimationFrame(loop)}
  }
- const button=stage.querySelector('.ps-stop')
- button.setAttribute('aria-pressed',paused)
- button.onclick=()=>{paused=!paused;button.setAttribute('aria-pressed',paused);sync()}
  document.addEventListener('visibilitychange',sync)
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(stage)
  return i=>{

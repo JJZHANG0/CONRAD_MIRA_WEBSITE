@@ -1,3 +1,4 @@
+import {fieldFunctions,layerValues,updateLegend} from './readings.js'
 import { parts, assemble } from './vessel.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,7 +13,7 @@ const BOTTOM_Y = -7.25;
 const WATER_W = 18;
 const WATER_D = 12;
 const PALETTE = {
-  sky: 0x06131d,
+  sky: 0x171d34,
   ice: 0xd8f3f6,
   cyan: 0x62d8e8,
   blue: 0x3478ef,
@@ -36,14 +37,10 @@ const tempV2 = new THREE.Vector3();
 const tempColor = new THREE.Color();
 const dummy = new THREE.Object3D();
 
-async function init() {
+export async function init() {
   const mount = document.getElementById('scene');
   const shell = mount.closest('.ps-map');
-  const mode = shell.dataset.sceneMode;
-  const isProduct = mode === 'product';
-  const isExplore = mode === 'explore';
-  const zh = document.documentElement.lang === 'zh-CN';
-  const tr = (en, cn) => zh ? cn : en;
+
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width = mount.clientWidth;
   let height = mount.clientHeight;
@@ -53,7 +50,7 @@ async function init() {
   let userInteracting = false;
   let viewTransition = null;
   let cameraView = 'overview';
-  let inViewport = true;
+  let inViewport = false;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -61,7 +58,7 @@ async function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = width>=700;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   mount.appendChild(renderer.domElement);
 
@@ -76,11 +73,11 @@ async function init() {
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 240);
-  const desktopCamera = new THREE.Vector3(23, 15.5, 29);
-  const mobileCamera = new THREE.Vector3(27,18,34);
+  const desktopCamera = new THREE.Vector3(20, 14, 25);
+  const mobileCamera = new THREE.Vector3(21,15,26);
   camera.position.copy(width < 760 ? mobileCamera : desktopCamera);
   const controls = new OrbitControls(camera, renderer.domElement);
-  function defaultTarget() { return new THREE.Vector3(0,-1.7,0); }
+  function defaultTarget() { return new THREE.Vector3(0,-2.65,0); }
   renderer.domElement.style.touchAction = 'pan-y';
   controls.target.copy(defaultTarget());
   controls.enableDamping = true;
@@ -98,7 +95,7 @@ async function init() {
     pointer.set(((e.clientX - rect.left) / rect.width - .5) * 2, ((e.clientY - rect.top) / rect.height - .5) * 2);
   });
   mount.addEventListener('pointerleave', () => pointer.set(0, 0));
-  new IntersectionObserver(entries => { inViewport = entries[0].isIntersecting; }, { threshold: 0 }).observe(shell);
+  new IntersectionObserver(([e])=>{ inViewport=e.isIntersecting; }).observe(mount);
 
   const world = new THREE.Group();
   scene.add(world);
@@ -109,7 +106,7 @@ async function init() {
   scene.add(hemi);
   const key = new THREE.DirectionalLight(0xe8f6f3, 3.3);
   key.position.set(-8, 18, 12);
-  key.castShadow = true;
+  key.castShadow = renderer.shadowMap.enabled;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = -14;
   key.shadow.camera.right = 14;
@@ -347,20 +344,6 @@ async function init() {
   scanPlane.renderOrder=5;
   dataWorld.add(scanPlane);
 
-  const fieldFunctions = {
-    do(x, z) {
-      const main = Math.exp(-((x - 3.2) ** 2 / 11 + (z + 0.7) ** 2 / 7));
-      const side = Math.exp(-((x + 4.8) ** 2 / 7 + (z - 2.4) ** 2 / 5)) * 0.55;
-      return clamp(0.1 + main * 0.9 + side + Math.sin(x * 0.55 + z * 0.4) * 0.045, 0, 1);
-    },
-    temp(x, z) {
-      return clamp(0.12 + Math.exp(-((x + 1.8) ** 2 / 25 + (z - 1.5) ** 2 / 12)) * 0.62 + Math.cos(z * 0.6) * 0.06, 0, 1);
-    },
-    ph(x, z) {
-      return clamp(0.12 + Math.exp(-((x - 4.5) ** 2 / 16 + (z - 2.8) ** 2 / 8)) * 0.66 + Math.sin(x * 0.38) * 0.05, 0, 1);
-    },
-  };
-
   function fieldColor(value, target = new THREE.Color()) {
     const stops = [new THREE.Color(PALETTE.blue), new THREE.Color(PALETTE.teal), new THREE.Color(PALETTE.yellow), new THREE.Color(PALETTE.red)];
     if (value < 0.34) return target.copy(stops[0]).lerp(stops[1], value / 0.34);
@@ -522,7 +505,7 @@ async function init() {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 2.2, 10, 24, 1, true), shaftMaterial);
     shaft.position.set(-5 + i * 3.6, -2.6, -2.5 + (i % 2) * 3);
     shaft.rotation.z = 0.08 + i * 0.015;
-    shaft.visible = !isProduct;
+
     world.add(shaft);
   }
 
@@ -611,24 +594,11 @@ async function init() {
     const wake = new THREE.Mesh(new THREE.RingGeometry(2.5,2.52,60,1,Math.PI*.1,Math.PI*.8),new THREE.MeshBasicMaterial({color:0x9ad9dd,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
     wake.rotation.x=-Math.PI/2; world.add(wake); wakes.push(wake);
   }
-  if (isProduct) {
-    dataWorld.visible = false; life.visible = false;
-    [waterSurface, waterSkin, base, baseEdges, robotShadow, farField, ...wakes].forEach(object => object.visible = false);
-    robot.userData.probe.visible = false; robot.userData.cable.visible = false;
-    scene.fog = null;
-    // Soft platform lighting keeps the concept readable without obscuring hardware.
-    const productLight = new THREE.DirectionalLight(0x96e3eb, 3);
-    productLight.position.set(-5, 4, 5); scene.add(productLight);
-  }
 
-  const depthSlider = document.getElementById('depthSlider');
   const depthOutput = document.getElementById('depthOutput');
-  const motionToggle = document.getElementById('motionToggle');
-  const motionLabel = document.getElementById('motionLabel');
-  const layerToggle = document.getElementById('layerToggle');
-  let depth = Number(depthSlider.value);
-  let layersVisible = true;
-  let scrollProgress = 0;
+
+  let depth=1, sweepT=Math.acos(1-depth/12);
+
   let paused = reducedMotion;
   let simT = 3.2;
   let acc = 0;
@@ -637,31 +607,6 @@ async function init() {
   let frameEMA = 16.7;
   let frameCount = 0;
   let qualityTier = 0;
-
-  const sliceScale={do:[8.7,3.8,'mg/L'],temp:[12.9,24,'°C'],ph:[7.72,8.15,'']};
-  function updateLegend(){
-    const [start,end,unit]=sliceScale[activeMetric];
-    document.getElementById('legendMetric').textContent=tr('Selected layer','当前水层')+' · '+{do:tr('Dissolved oxygen','溶解氧'),temp:tr('Temperature','水温'),ph:'pH'}[activeMetric];
-    document.querySelectorAll('.legend-labels span').forEach((el,i)=>{
-      el.textContent=[start,end][i]+' '+unit;
-    });
-  }
-  updateLegend();
-
-  function metricValues() {
-    const d = depth / 24;
-    const {x,z}=robot.position;
-    const model = {
-      do: [8.7 - d*3.2 + Math.sin(d*Math.PI)*.35, -1.7],
-      temp: [22.4 - d*9.5, 1.6],
-      ph: [7.72 + Math.sin(d*2.4)*.17, .26],
-    };
-    const [base,scale]=model[activeMetric];
-    const [start,end]=sliceScale[activeMetric];
-    slice.range.value.set((base-start)/(end-start),scale/(end-start));
-    const reading=k=>(model[k][0]+model[k][1]*fieldFunctions[k](x,z)).toFixed(k==='temp'?1:2);
-    return {do:reading('do'),temp:reading('temp'),ph:reading('ph')};
-  }
 
   function updateProbe() {
     const targetY = SURFACE_Y - 0.3 - (depth / 24) * (SURFACE_Y - BOTTOM_Y - 0.65);
@@ -679,89 +624,43 @@ async function init() {
 
   function updateDepth(value) {
     depth = clamp(Number(value), 0, 24);
-    depthSlider.value = depth.toFixed(1);
+
     depthOutput.querySelector('strong').textContent = depth.toFixed(1);
-    quick.forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.depth)===depth));
+
     layerMaterials.forEach((material, i) => {
       const layerDepth = [4, 10, 17][i];
       material.uniforms.uActive.value = Math.max(0, 1 - Math.abs(depth - layerDepth) / 7);
       material.uniforms.uAlpha.value = 0.1 + material.uniforms.uActive.value * 0.16;
     });
-    const values = metricValues();
+    const values=layerValues(depth,activeMetric,robot.position.x,robot.position.z);
+    slice.range.value.set(...values.range);
     document.getElementById('doValue').textContent = values.do;
     document.getElementById('tempValue').textContent = values.temp;
     document.getElementById('phValue').textContent = values.ph;
     updateProbe();
   }
-  const quick=[...document.querySelectorAll('[data-depth]')];
-  const sweep=document.getElementById('ps-sweep');
-  let autoDepth=false, sweepT=0;
-  function scan(on){
-    autoDepth=on;
-    sweep.setAttribute('aria-pressed',on);
-    sweep.textContent=on?tr('Stop scan','停止扫描'):tr('Scan through depths','逐层扫描');
-    if(on){sweepT=Math.acos(1-depth/12);setPaused(false)}
-  }
-  sweep.onclick=()=>scan(!autoDepth);
-  quick.forEach(b=>b.onclick=()=>{scan(false);updateDepth(b.dataset.depth)});
-  depthSlider.addEventListener('input',e=>{scan(false);updateDepth(e.target.value)});
-  document.querySelectorAll('.metric').forEach((button) => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('.metric').forEach((item) => {
-        const selected = item === button;
-        item.classList.toggle('active', selected);
-        item.setAttribute('aria-pressed', String(selected));
-      });
-      updateTerrain(button.dataset.metric);
-      updateDepth(depth);
-      updateLegend();
-    });
-  });
 
-  layerToggle.addEventListener('click', () => {
-    layersVisible = !layersVisible;
-    dataWorld.visible = layersVisible;
-    layerToggle.setAttribute('aria-pressed', String(layersVisible));
-
-  });
-
-  function setPaused(value) {
-    paused = value;
-    if(paused)scan(false);
-    motionToggle.setAttribute('aria-pressed', String(paused));
-    motionLabel.textContent = paused ? tr('Resume motion','继续动画') : tr('Pause motion','暂停动画');
-    clock.getDelta();
-  }
-  motionToggle.addEventListener('click', () => setPaused(!paused));
+  const setPaused=value=>{paused=value;clock.getDelta()};
+  const listen=new AbortController();
+  shell.addEventListener('water-metric',event=>{
+    if(event.detail!==activeMetric)updateTerrain(event.detail)
+    updateLegend(activeMetric)
+    updateDepth(depth)
+  },{signal:listen.signal});
+  shell.addEventListener('water-view',event=>setView(event.detail),{signal:listen.signal});
   function setView(view, instant = false) {
     cameraView = view;
-    const mobile = width < 760;
+
     const configs = {
-      overview: { position: mobile ? mobileCamera : desktopCamera, target: defaultTarget() },
-      surface: { position: new THREE.Vector3(mobile ? 24 : 15, mobile ? 23 : 19, mobile ? 27 : 19), target: new THREE.Vector3(0, mobile ? 5 : 1.7, 0) },
-      underwater: { position: new THREE.Vector3(mobile ? 27 : 20, mobile ? 0 : -2.2, mobile ? 31 : 24), target: new THREE.Vector3(mobile ? 0 : -1.7, mobile ? .5 : -3, 0) },
+      overview: { position: width < 760 ? mobileCamera : desktopCamera, target: defaultTarget() },
+      surface:{position:new THREE.Vector3(9,24,17),target:new THREE.Vector3(0,-.6,0)},
+      underwater:{position:new THREE.Vector3(15,-.2,26),target:new THREE.Vector3(0,-2.55,0)},
     };
     const config = configs[view];
-    document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('active', b.dataset.view === view); b.setAttribute('aria-pressed', String(b.dataset.view === view)); });
+
     if (instant || reducedMotion) { camera.position.copy(config.position); controls.target.copy(config.target); controls.update(); viewTransition = null; }
     else viewTransition = { start: performance.now(), from: camera.position.clone(), fromTarget: controls.target.clone(), to: config.position.clone(), target: config.target.clone() };
   }
-  document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
-  document.getElementById('resetView').addEventListener('click', () => {
-    pointer.set(0, 0); smoothPointer.set(0, 0);
-    scan(false);setView('overview'); updateDepth(8);
-  });
-  document.getElementById('lifeToggle').addEventListener('click', e => {
-    life.visible = !life.visible;
-    e.currentTarget.setAttribute('aria-pressed', String(life.visible));
-
-  });
-  function updateScroll() {
-    const story = document.querySelector('.home-story');
-    if (story && !reducedMotion) scrollProgress = clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - innerHeight), 0, 1);
-  }
-  addEventListener('scroll', updateScroll, { passive: true });
-  updateScroll();
 
   function sample(t) {
     const loopT = ((t % DURATION) + DURATION) % DURATION;
@@ -775,7 +674,7 @@ async function init() {
     const aft=path.getPointAt((progress+.991)%1,new THREE.Vector3());
     robot.rotation.y = Math.atan2(fore.x-aft.x, fore.z-aft.z);
     robot.rotation.z = Math.sin(phase * 2) * 0.008;
-    if (isProduct) { robot.position.set(0, SURFACE_Y + .58 + Math.sin(t * .6) * .025, 0); robot.rotation.y = -.35; }
+
     slice.probe.value.set(robot.position.x,robot.position.z);
     if(Math.floor(t*4)!==robot.userData.lastSample){
       robot.userData.lastSample=Math.floor(t*4);
@@ -816,10 +715,9 @@ async function init() {
     updateProbe();
   }
 
-  let smoothScroll = scrollProgress;
   function draw() {
     if (viewTransition) {
-      const progress = clamp((performance.now() - viewTransition.start) / 1100, 0, 1);
+      const progress = clamp((performance.now() - viewTransition.start) / 800, 0, 1);
       const eased = progress * progress * (3 - 2 * progress);
       camera.position.lerpVectors(viewTransition.from, viewTransition.to, eased);
       controls.target.lerpVectors(viewTransition.fromTarget, viewTransition.target, eased);
@@ -827,15 +725,7 @@ async function init() {
     }
     controls.update();
     const motionAllowed = !reducedMotion && !paused;
-    smoothScroll = THREE.MathUtils.lerp(smoothScroll, scrollProgress, .045);
-    if (mode === 'home') {
-      world.rotation.y = smoothScroll * .5;
-      world.rotation.x = -smoothScroll * .11;
-      world.position.y = smoothScroll * .65;
-      camera.fov = 38 - smoothScroll * 2;
-      const narrativeDepth = 3 + smoothScroll * 16;
-      if (Math.abs(depth - narrativeDepth) > .08) updateDepth(narrativeDepth);
-    }
+
     if (motionAllowed && !userInteracting) smoothPointer.lerp(pointer, .025);
     else smoothPointer.lerp(new THREE.Vector2(), .06);
     cameraOffset.set(smoothPointer.x * .33, -smoothPointer.y * .2, 0);
@@ -850,11 +740,9 @@ async function init() {
     const dt = Math.min(clock.getDelta(), 0.1);
     if (!inViewport || document.hidden) return;
     if (!paused) {
-      if(autoDepth){
-        sweepT+=dt*.34;
-        const d=Math.round(120*(1-Math.cos(sweepT)))/10;
-        if(Math.abs(d-depth)>.05)updateDepth(d);
-      }
+      sweepT+=dt*.34;
+      const d=Math.round(120*(1-Math.cos(sweepT)))/10;
+      if(Math.abs(d-depth)>.05)updateDepth(d);
       acc += dt;
       while (acc >= STEP) { acc -= STEP; simT += STEP; }
       sample(simT);
@@ -895,35 +783,26 @@ async function init() {
       controls.saveState();
     }
     camera.aspect = width / height;
+    camera.fov=Math.max(40,2*Math.atan(.405/camera.aspect)*180/Math.PI);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
-    updateScroll();
   });
   resizeObserver.observe(mount);
   renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     renderer.setAnimationLoop(null);
-    document.getElementById('webglFallback').hidden = false;
-  document.querySelector('.ps-map').classList.add('map-offline');
+    listen.abort()
+    controls.dispose()
+    resizeObserver.disconnect()
+    import('./profile.js').then(({profile})=>profile(shell))
   });
   addEventListener('pagehide', () => { renderer.setAnimationLoop(null); controls.dispose(); resizeObserver.disconnect(); renderer.dispose(); });
   addEventListener('pageshow', event => { if(event.persisted) location.reload(); });
 
   sample(simT);
   updateDepth(depth);
-  setPaused(paused);
-  draw();
-  document.getElementById('loadingScreen').classList.add('loaded');
-  const timeParam = new URLSearchParams(location.search).get('t');
-  if (timeParam !== null) window.__seek(timeParam);
-  window.__SCENE_READY__ = true;
-}
 
-try {
-  await init();
-} catch (error) {
-  document.getElementById('loadingScreen').classList.add('loaded');
-  document.getElementById('webglFallback').hidden = false;
-  document.querySelector('.ps-map').classList.add('map-offline');
-  console.error('3D scene initialization failed', error);
+  setView(shell.dataset.view || 'overview',true);
+  draw();
+  window.__SCENE_READY__ = true;
 }

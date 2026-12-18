@@ -113,7 +113,6 @@ html[lang=zh-CN] .af-lead h1{line-height:1.22;letter-spacing:-.045em}
 .af-preview img{width:91%;max-height:465px;object-fit:contain;filter:brightness(1.65);border-radius:15px}
 .af-preview small{margin-top:22px;text-align:center}
 .af-preview .af-device{height:clamp(380px,34vw,570px);width:100%}
-.af-preview [data-split]{width:auto;font-size:14px;padding:0 20px;border-radius:24px;color:var(--aqua)}
 .af-progress article{display:flex;gap:22px;padding:22px 0;border-bottom:1px solid var(--edge)}
 .af-progress article>span{font:500 13px/2 'Segoe UI',sans-serif;letter-spacing:.08em;color:var(--aqua)}
 .af-progress p,.af-build-alt p{margin-top:10px}

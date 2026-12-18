@@ -40,9 +40,9 @@ export function water(scene){
         float crest=pow(.5+.5*sin(rad*72.-clock*2.+w*2.),6.);
         float halo=exp(-.9*r*r);
         float far=exp(-.68*abs(p.x)-1.25*abs(p.y-.64));
-        vec3 color=vec3(.014,.053,.092)+vec3(.022,.148,.21)*halo+vec3(.04,.26,.32)*far;
+        vec3 color=vec3(.086,.110,.196)+vec3(.068,.120,.13)*halo+vec3(.065,.195,.222)*far;
         color+=vec3(.06,.29,.39)*(d*1.3+.19*(w-1.))*min(1.,halo+far);
-        color+=vec3(.28,.75,.93)*smoothstep(.24,.56,d)*(halo+.7*far);
+        color+=vec3(.50,.72,.8)*smoothstep(.24,.56,d)*(halo+.7*far);
         color+=vec3(.075,.26,.35)*crest*halo;
         color*=.33+.67*smoothstep(.25,.54,r);
         float ring=abs(r-.595);
@@ -50,8 +50,8 @@ export function water(scene){
         float pulse=fract(.19*clock);
         float scan=abs(rad-.44-pulse*.65);
         float arc=smoothstep(.83,.99,cos(3.*a+clock*.32));
-        color+=vec3(.15,.83,.93)*(.42*exp(-ring*300.)+.4*exp(-ring2*350.)*(.32+.62*step(.6,sin(130.*a)))+.65*exp(-scan*65.)*(1.-pulse)+.68*arc*exp(-ring*170.));
-        color+=vec3(.08,.42,.56)*exp(-ring*32.)*.42;
+        color+=vec3(.34,.7,.81)*(.42*exp(-ring*300.)+.4*exp(-ring2*350.)*(.32+.62*step(.6,sin(130.*a)))+.65*exp(-scan*65.)*(1.-pulse)+.68*arc*exp(-ring*170.));
+        color+=vec3(.22,.37,.47)*exp(-ring*32.)*.42;
         gl_FragColor=vec4(color,1.);
       }`
   })
