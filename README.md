@@ -24,10 +24,10 @@ npm run preview
 | --- | --- |
 | index.html | 三维机器人、四个巡测场景、分层采样、三维水质地图、探头方案 |
 | product.html | 四套传感器方案与探头轮播 |
-| configure.html | 电池、五个探头位、增氧和巡检模式选配，下载配置单或打印 |
+| configure.html | 兼容旧选配链接，复用解决方案中的定制页 |
 | prototype.html | 整机、分层展开、双推进器、集成架构网络 |
-| technology.html | 双体结构、差速推进、续航、融合定位、模块集成与智能巡检 |
-| applications.html | 虾塘、城市河道、湖泊水库、水处理巡检 |
+| technology.html | 四步交互巡检示意，分组展示船体与推进、定位与控制、续航与扩展 |
+| applications.html | 解决方案与整机定制。支持从首页四种场景与探头组合带入选项，并导出配置单 |
 | impact.html | 溶解氧分层对比与复测建议 |
 | team.html | ReForm 团队、五位成员照片位、试点合作 |
 | explore.html | 独立三维水质地图，滚动切换视角、自动扫描与指标轮换 |
@@ -35,7 +35,9 @@ npm run preview
 
 ## 模型与配置
 - `public/platform.glb` 由样机浮体、主体框架和推进器下挂支架的 3MF 文件减面得到。`public/carrier.png` 来自主控板工程预览。`src/vessel.js` 负责装配、分层和产品外观示意。模型用于演示，不适合加工。
-- `src/catalog.js` 维护双语套装与探头，`src/configure.js` 处理选配、浏览器本地保存与导出，导航和控制不占五个配置位。预设的选配关系不表示探头已完成电气适配。配置单只在访客本机生成。电池分为标准版（9,000 mAh）、增程版（12,000 mAh）、长续航版（16,000 mAh）。增氧、智能巡检选项与服务承诺需要在对外发布前确认。
+- `src/catalog.js` 维护双语套装与探头，`src/configure.js` 负责选配和浏览器本地保存。导航和控制不占五个配置位。预设的选配关系不表示探头已完成电气适配。配置单只在访客本机生成。电池分为标准版（9,000 mAh）、增程版（12,000 mAh）、长续航版（16,000 mAh）。增氧、智能巡检选项与服务承诺需要在对外发布前确认。
+- `src/specification.js` 生成选配摘要和离线配置单。打印和下载共用 `src/spec-sheet.css`，下载时嵌入标志和设备图。
+- `src/technology.js` 与 `src/diagrams.js` 绘制技术页的巡测示意和设备图解。
 - `src/landscape.js` 绘制巡测场景。`src/probe.js` 绘制探头。默认每 3 秒切换，进入后台或离屏时停止计时。
 
 - `src/robot.js` 和 `src/reform.css` 管理产品分解视角、集成架构和品牌展示。传感器和三维地图页面归入技术板块，原有链接可继续访问。
@@ -46,7 +48,9 @@ npm run preview
 - `src/styles.css`、`src/platform.css`、`src/customer.css`、`src/presentation.css` 用于全站、产品展示与选配页的自适应布局。
 - `src/scene.js`：机器人、水体、鱼虾群游、镜头与采样演示。
 - `public/pool-sentinel.png` 为透明底标志原图，`public/favicon.svg` 为标签页使用的简化图形。
-- `src/survey.js` 统一场景、采样深度与地图视角的滚动和点选行为。地图可见时每 5 秒切换指标，手选后等待 40 秒再自动切换。
+- `src/typography.css` 为正文和控件加载本地 DM Sans 和 Noto Sans SC 可变字体。`public/fonts/` 包含两份 OFL 授权，中文字体仅保留页面所用字形，新增字符会自动使用系统字体。
+- `src/chapters.js` 和 `src/chapters.css` 负责首页和产品页的分屏淡入淡出与移动端布局。系统开启减少动态效果或屏幕高度不足时保留常规滚动。技术页配图由 `src/diagrams.js` 生成。
+- `src/survey.js` 统一场景、采样深度、产品视图、集成架构与地图视角的滚动和点选行为。地图可见时每 5 秒切换指标，手选后等待 40 秒再自动切换。
 - `src/readings.js` 给 3D 地图和无 WebGL 设备上的二维剖面提供同一套模拟读数。
 - 首次访问跟随浏览器语言，中文以外默认英语。用户选择保存在本地，页面链接携带 `?lang=en` 或 `?lang=zh`，存储不可用时仍可跨页面保留选择。
 - 成员照片和姓名在 `src/team.js` 的 `members` 数组中维护。建议用 4∶5 竖版照片，例如把文件放在 `public/team/01.webp`，在对应条目填写 `photo: "./team/01.webp"` 和 `name`。目前使用插画占位，分工标题可在 `focus` 里修改。

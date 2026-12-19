@@ -48,9 +48,8 @@ export function waterMap(page=false){
  <div class="af-tabs ps-views">${[['overview','Overview','总览'],['surface','Surface','水面'],['underwater','Underwater','水下']].map(([value,en,cn])=>`<button data-view="${value}">${t(en,cn)}</button>`).join('')}</div>
  <div class="ps-chart">
   <div class="ps-water">
-   <div id="scene" role="img" aria-label="${t('3D survey showing the depth of the probe','显示探头深度的三维巡测图')}"></div>
+   <div id="scene" role="img" aria-label="${t('Simulated 3D survey showing probe depth','显示探头深度的三维巡测图，数据为模拟读数')}"></div>
    <div id="loadingScreen">${t('Loading the water map…','正在载入水质地图…')}</div>
-   <div class="ps-water-label">${page?t('Simulated readings','模拟数据'):t('3D map · Simulated readings','3D 水质地图 · 模拟数据')}</div>
   </div>
   <div class="ps-measure">
    <div class="ps-depth-line"><span>${t('Current depth','当前深度')}</span><span id="depthOutput"><strong>0.0</strong> m</span></div>
@@ -75,7 +74,7 @@ export function initMap(){
  })
  function schedule(){
   clearTimeout(timer)
-  if(!visible||!available||document.hidden)return
+  if(!visible||!available||document.hidden||(shell.dataset.chapter&&shell.dataset.chapter!=='current'))return
   const remaining=manualUntil-performance.now()
   timer=setTimeout(()=>choose((metric+1)%buttons.length),remaining>0?remaining:5000)
  }
@@ -87,6 +86,7 @@ export function initMap(){
   schedule()
  }
  buttons.forEach((el,i)=>el.onclick=()=>choose(i,true))
+ shell.addEventListener('chapterchange',schedule)
  document.addEventListener('visibilitychange',schedule)
  const watch=new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting&&entry.intersectionRatio>=.25

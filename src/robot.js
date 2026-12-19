@@ -54,10 +54,9 @@ const systems = [
 const icon = d => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`
 
 function network(){
-  return `<section id="architecture" class="rf-system">
+  return `<section id="architecture" class="rf-system ps-scroll"><div class="ps-pin"><div class="ps-shore">
     <div class="rf-system-head">
       <h2>${t('Integrated architecture','集成架构')}</h2>
-      <p>${t('One onboard controller coordinates navigation, sampling and propulsion. The shore team can follow the survey and step in when needed.','船载主控协调导航、采样与推进。岸端同步查看巡检状态，现场人员可随时介入。')}</p>
     </div>
     <div class="rf-network">
       <svg class="rf-traces" aria-hidden="true"></svg>
@@ -69,7 +68,8 @@ function network(){
        ${icon(path)}<span><strong>${name}</strong><small>${sub}</small></span>
       </button>`).join('')}
     </div>
-    <div id="system-details" aria-live="polite"><h3></h3><p></p></div>
+    <div id="system-details" aria-live="polite">${systems.map(([,name,,,desc],i)=>`<div aria-hidden="${i!==0}"><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
+    </div></div>
   </section>`
 }
 
@@ -101,20 +101,18 @@ export function initRobot(){
   const control=graph.querySelector('.rf-control')
   const buttons=[...graph.querySelectorAll('[data-system]')]
   const svg=graph.querySelector('.rf-traces')
-  const detail=document.querySelector('#system-details')
+  const details=document.querySelectorAll('#system-details > div')
   let active=0
   function select(i){
     active=i
-    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
     svg.querySelectorAll('g').forEach((g,j)=>g.classList.toggle('current',j===i))
-    detail.querySelector('h3').textContent=systems[i][1]
-    detail.querySelector('p').textContent=systems[i][4]
+    details.forEach((el,j)=>el.setAttribute('aria-hidden',i!==j))
   }
   // Route traces between the actual button edges so both languages and layouts line up.
   function draw(){
     const mid=control.offsetLeft+control.offsetWidth/2
     const centerY=control.offsetTop+control.offsetHeight/2
-    const stacked=matchMedia('(max-width:720px)').matches
+    const stacked=matchMedia('(max-width:720px) and (min-height:501px), (max-width:539px)').matches
     svg.innerHTML=buttons.map((button,i)=>{
       const side=button.offsetLeft<mid?-1:1
       const x=button.offsetLeft+(side<0?button.offsetWidth:0)
@@ -129,16 +127,8 @@ export function initRobot(){
       return `<g class="${i===active?'current':''}"><path d="${route}"/><path class="rf-pulse" d="${route}" pathLength="100"/><circle cx="${x}" cy="${y}" r="3"/><circle cx="${destX}" cy="${destY}" r="3"/></g>`
     }).join('')
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
-    select(i)
-    const copy=detail.querySelector('p').getBoundingClientRect()
-    const delta=copy.bottom+20-innerHeight
-    if(delta>0 && button.getBoundingClientRect().top-delta>document.querySelector('.site-header').offsetHeight){
-      window.scrollBy({top:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-    }
-  }))
   const observer=new ResizeObserver(draw)
   ;[graph,control,...buttons].forEach(el=>observer.observe(el))
   draw()
-  select(0)
+  scrollSteps(document.querySelector('#architecture'),'[data-system]',select)
 }

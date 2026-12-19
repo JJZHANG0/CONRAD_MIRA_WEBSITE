@@ -12,7 +12,7 @@ button{background:transparent}
 .site-header .brand{font-size:18px;letter-spacing:.07em}
 .site-header .header-actions{gap:18px}
 .desktop-nav a{padding-block:26px}
-.af-hero-foot,.af-label,.af-id,.eyebrow,.af-kicker,.af-hero-foot button,.site-footer .footer-bottom,.site-footer .footer-bottom button,.site-footer .footer-top div span,.af-preview small,.af-options .af-note{font-size:15px;letter-spacing:.035em;color:#b1cddd}
+.af-hero-foot,.af-label,.eyebrow,.af-kicker,.af-hero-foot button,.site-footer .footer-bottom,.site-footer .footer-bottom button,.site-footer .footer-top div span,.af-preview small,.af-options .af-note{font-size:15px;letter-spacing:.035em;color:#b1cddd}
 .af-label,.eyebrow{color:var(--aqua)}
 .af-lead p{font-size:clamp(18px,1.36vw,23px);max-width:29em}
 html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
@@ -38,17 +38,17 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
 .af-chips span,.af-catalog button{font-size:16px;min-height:44px}
 .af-catalog{gap:10px;margin-top:24px}
 .af-catalog button{min-height:47px}
-.ps-presets,.ps-order-actions{display:flex;gap:8px}
+.ps-presets{display:flex;gap:8px}
 .ps-presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
-.ps-presets button,.ps-order-actions button{border:1px solid var(--ps-line);background:#0e293c;border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;transition:background .24s,border-color .24s}
+.ps-presets button{border:1px solid var(--ps-line);background:#0e293c;border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;transition:background .24s,border-color .24s}
 .ps-presets button{font-size:17px;min-height:52px}
-.ps-presets button:hover,.ps-order-actions button:hover{border-color:#63dadb}
+.ps-presets button:hover{border-color:#63dadb}
 .ps-presets button[aria-pressed=true]{color:#91fff9;background:#12414e;border-color:#63dadb}
 .af-options .af-note{margin:8px 0 0;min-height:0}
 .af-options .af-note:empty{display:none}
 .af-options .af-links{margin-top:32px}
-.af-progress article>span,.ps-steps article b{font-size:17px;color:var(--aqua)}
-.af-progress h3,.ps-steps h3{font-size:24px}
+.af-progress article>span{font-size:17px;color:var(--aqua)}
+.af-progress h3{font-size:24px}
 .af-preview img{filter:none}
 .af-build-alt p{margin-bottom:18px}
 .site-footer .footer-top>div{display:flex;flex-wrap:wrap;gap:14px;flex-direction:column;align-items:flex-start}
@@ -102,18 +102,7 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
 .ps-page .af-zone{padding-inline:0}
 .ps-page .ps-depth{background:none;padding-block:20px 50px}
 .ps-page .ps-cta{display:flex;gap:34px;align-items:center;justify-content:center;margin:56px auto 0;flex-wrap:wrap}
-.ps-capabilities,.ps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.ps-steps{grid-template-columns:repeat(4,1fr);gap:32px}
-.ps-steps article{border-top:1px solid #a3f0fa63;padding-top:18px}
-.ps-steps h3{margin-block:13px}
-.ps-smart,.ps-capabilities article,.ps-order{border:1px solid var(--ps-line);border-radius:24px;padding:clamp(22px,2.6vw,48px);background:#091f30}
-.ps-smart{margin-bottom:30px;background:linear-gradient(120deg,#0a3648,#071c32)}
-.ps-smart header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px;flex-wrap:wrap}
-.ps-smart header h2,.ps-faq h2{font-size:clamp(28px,2.3vw,46px);letter-spacing:-.025em}
-.ps-smart header p{color:var(--aqua);font-size:16px}
-.ps-capabilities article{background:#071929}
-.ps-capabilities svg{width:52px;height:52px;color:var(--aqua)}
-.ps-capabilities h2{margin:20px 0 12px;font-size:26px;letter-spacing:-.02em}
+.ps-faq h2{font-size:clamp(28px,2.3vw,46px);letter-spacing:-.025em}
 .ps-faq{max-width:1100px;margin:auto;padding-block:45px}
 .af-dock+.ps-faq{padding-inline:var(--ps-pad);max-width:1400px;padding-block:80px}
 .ps-faq h2{margin-bottom:24px}
@@ -126,17 +115,8 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
 .ps-page .contact-layout{width:100%;margin-top:45px}
 .ps-page .pilot-form :is(input,textarea,select,label,button),.ps-page .contact-info .small-note,.ps-page .form-status{font-size:16px}
 .ps-form-grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(340px,1fr);gap:4vw;align-items:start}
-.ps-order{position:sticky;top:calc(var(--head) + 14px);padding:24px;max-height:calc(100svh - var(--head) - 32px);overflow:auto;scrollbar-width:thin}
-.ps-order h2{font-size:27px}
-.ps-order dl{margin:16px 0 22px}
-.ps-order dl>div{display:grid;grid-template-columns:1fr 1.6fr;gap:15px;border-top:1px solid var(--ps-line);padding:12px 0;line-height:1.55;font-size:16px}
-.ps-order dt{color:var(--ps-copy)}
-.ps-order dd{margin:0;text-align:right}
-.ps-order>.button{width:100%;font-size:18px}
-.ps-order-actions{margin-top:12px;flex-wrap:wrap}
-.ps-order-actions button{flex:1;padding:9px;font-size:15px}
-.ps-order p,#ps-selection p{font-size:15px;margin-top:15px;line-height:1.6}
-.ps-order p:empty,#ps-selection p:empty{display:none}
+#ps-selection p{font-size:15px;margin-top:15px;line-height:1.6}
+#ps-selection p:empty{display:none}
 #ps-limit.alert,#ps-air-note{color:#ffcc83}
 #ps-selection fieldset{padding:0;margin:0 0 36px;border:none;min-width:0}
 #ps-selection legend{padding:0;font-size:25px;font-weight:500;margin-bottom:16px}
@@ -154,11 +134,8 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
 #custom-pack{display:block;margin-top:14px}
 .ps-probes b{font-family:'Segoe UI',sans-serif;font-size:17px;font-weight:500}
 @media print{
- :root,body,.ps-config,.ps-order{background:white!important;color:#13293a!important}
- .ps-config .ps-intro,.site-header,.site-footer,.ps-order button,#ps-selection,#ps-saved,.skip-link,.mobile-nav{display:none!important}
- .ps-order h2:before{content:'Pool Sentinel  /  '}
- .ps-order,.ps-form-grid{display:block;position:static;max-height:none;overflow:visible}
- .ps-order dt,.ps-order p{color:#415163}
+ :root,body,.ps-config{background:white!important;color:#13293a!important}
+ .ps-config .ps-intro,.site-header,.site-footer,#ps-selection,#ps-saved,.skip-link,.mobile-nav{display:none!important}
  .ps-config{padding:0}
 }
 @media(max-width:1240px){
@@ -169,7 +146,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .site-header .button{padding:0 15px}
  .af-lead .af-links{gap:15px}
  .af-lead .af-more,.af-lead .button{font-size:16px}
- .ps-steps,.ps-capabilities{grid-template-columns:repeat(2,1fr)}
  .ps-study{grid-template-columns:1.22fr 1fr;gap:4%}
  .ps-choices:has(label:nth-child(3):last-child){grid-template-columns:1fr}
 }
@@ -179,7 +155,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .mobile-nav{top:var(--head);height:calc(100dvh - var(--head))}
  .mobile-nav a{padding:14px 0;font-size:20px}
  .ps-form-grid{grid-template-columns:1fr}
- .ps-order{position:static;max-height:none}
 }
 @media(max-width:940px){
  .af-hero{min-height:765px}
@@ -199,7 +174,7 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .site-header{padding-inline:5%}
  .site-header .brand{font-size:16px}
  .af-lead{padding-top:99px}
- .af-label,.af-hero-foot,.af-id{font-size:14px}
+ .af-label,.af-hero-foot{font-size:14px}
  .af-hero-foot div{font-size:0;gap:10px}
  .af-hero-foot button{font-size:20px}
  .af-lead p{font-size:17px;line-height:1.65}
@@ -232,9 +207,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .ps-intro h1,html[lang=zh-CN] .ps-intro h1{font-size:34px}
  .ps-intro{margin-bottom:28px}
  .ps-intro p,.ps-page p{font-size:17px}
- .ps-steps,.ps-capabilities{grid-template-columns:1fr}
- .ps-capabilities article{padding:24px}
- .ps-order{padding:18px}
  .ps-choices label,.ps-probes label{padding:13px 11px}
  .ps-choices span,.ps-probes span{font-size:16px}
  .ps-probes label{gap:8px}
@@ -248,7 +220,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .af-hero .af-links{gap:12px}
  .af-hero .af-more,.af-hero .button{font-size:15px}
  .af-hero .button{padding-inline:14px}
- .ps-steps article{padding-top:12px}
  .ps-stage{max-width:min(92vw,48svh)}
  .af-hero .af-hero-foot a{font-size:13px}
  .ps-field-note,.af-options .af-note{font-size:15px}
@@ -259,8 +230,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .af-hero{min-height:865px}
  .af-lead .af-links{gap:10px}
  .ps-shore .af-tabs button svg{display:none}
- .ps-order dl>div{display:flex;flex-direction:column;gap:6px}
- .ps-order dd{text-align:left}
  .ps-depth .af-chart-title{flex-wrap:wrap}
 }
 @media(max-height:780px) and (min-width:800px){

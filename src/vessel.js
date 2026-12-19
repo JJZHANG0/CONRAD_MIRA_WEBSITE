@@ -165,10 +165,7 @@ async function mount(el) {
   let w,h,time=0,offset=0,angle=0,pointer=null,last=0,open=0,visible=false,raf=0
   const section=el.closest('section')
   const inspecting=el.classList.contains('rf-device')
-  const motion=touring?null:el.closest('.af-window')?null:section.querySelector('[data-motion]')
   let paused=reduced.matches
-  if(el.closest('.af-window'))paused=section.querySelector('[data-motion]')?.getAttribute('aria-pressed')==='true'
-  if(!motion&&!inspecting)section.addEventListener("carouselpause",e=>{paused=e.detail;request()})
   let resolution=1.6,weighted=16,count=0
   if(inspecting)boat.rotation.order="YXZ"
   let stern=0
@@ -195,7 +192,10 @@ async function mount(el) {
     sea?.resize(w,h,x,1-y-90*scale/h,scale)
     request()
   }
+  const chapter=el.closest('.ps-scroll,.ps-cover')
+  chapter?.addEventListener('chapterchange',request)
   function request(){
+    if(chapter?.dataset.chapter&&chapter.dataset.chapter!=='current')return
     if(!raf && visible && !document.hidden)raf=requestAnimationFrame(draw)
   }
   function draw(now){
@@ -237,13 +237,6 @@ async function mount(el) {
     el.classList.add('rendered')
     if(!paused || Math.abs(stern-rear)>.001 || Math.abs(angle-offset)>.001 || Math.abs(goal-open)>.001)request()
   }
-  function updateMotion(){
-    if(!motion)return
-    motion.setAttribute('aria-pressed',String(paused))
-    motion.setAttribute('aria-label',paused?motion.dataset.play:motion.dataset.stop)
-  }
-  motion?.addEventListener('click',()=>{paused=!paused;updateMotion();request()})
-  updateMotion()
   drawing.addEventListener('pointerdown',e=>{
     pointer={x:e.clientX,angle:offset};drawing.setPointerCapture(e.pointerId)
   })

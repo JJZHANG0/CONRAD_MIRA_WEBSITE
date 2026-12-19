@@ -12,8 +12,8 @@ html{scroll-padding-top:72px}
 [data-vessel].rendered canvas{opacity:1}
 [data-vessel] canvas:active{cursor:grabbing}
 .af-lead{margin-left:var(--gutter);padding-top:26px;max-width:43vw}
-.af-label,.af-id,.af-hero-foot,.af-kicker{color:var(--aqua);font:500 12px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.12em;display:flex;gap:12px;align-items:center}
-.af-label b,.af-id i{background:var(--aqua);width:6px;height:6px;border-radius:50%;box-shadow:0 0 12px #57ecff}
+.af-label,.af-hero-foot,.af-kicker{color:var(--aqua);font:500 12px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.12em;display:flex;gap:12px;align-items:center}
+.af-label b{background:var(--aqua);width:6px;height:6px;border-radius:50%;box-shadow:0 0 12px #57ecff}
 .af-lead h1,html[lang=zh-CN] .af-lead h1{font-size:clamp(50px,5.55vw,99px);line-height:1.13;font-weight:600;letter-spacing:-.055em;margin:30px 0 26px}
 html[lang=zh-CN] .af-lead h1{line-height:1.22;letter-spacing:-.045em}
 .af-lead h1 span{background:linear-gradient(110deg,#a5f7ff,#57d8dc);background-clip:text;color:transparent}
@@ -25,8 +25,6 @@ html[lang=zh-CN] .af-lead h1{line-height:1.22;letter-spacing:-.045em}
 .af-primary:hover{background:#bbfffa;color:#04111e}
 .af-more svg{transition:transform .25s;color:var(--aqua)}
 .af-more:hover svg{transform:translateX(5px)}
-.af-id{position:absolute;right:5%;top:114px;color:#b4ccde;font-size:11px;letter-spacing:.08em}
-.af-id em{opacity:.4}.af-id i{width:5px;height:5px}
 .af-hero-foot{position:absolute;bottom:5%;left:var(--gutter);right:5%;justify-content:space-between;color:#a0bfce;font-size:12px}
 .af-hero-foot a span{font-size:21px;color:var(--aqua)}
 .af-hero-foot button,.af-tool button,.af-dir{width:40px;height:40px;background:#091e3073;display:grid;place-items:center;border-radius:50%;border:1px solid #c0f7ff52;font-size:19px;color:#d4f9fc;transition:background .25s}
@@ -103,10 +101,6 @@ html[lang=zh-CN] .af-lead h1{line-height:1.22;letter-spacing:-.045em}
 .af-detail h3{font-weight:500;font-size:21px}
 .af-detail small{font-size:12px;color:var(--active);margin-left:12px}
 .af-detail p{font-size:14px;margin-top:6px;line-height:1.65}
-.af-timer{height:2px;background:#bdd8ff22;margin-top:8px}
-.af-timer i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:var(--active)}
-.af-timer.running i{animation:af-timer 3s linear}
-@keyframes af-timer{to{transform:scaleX(1)}}
 .af-engineering{background:#061725}
 .af-build{grid-template-columns:1.08fr 1fr}
 .af-preview{padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -143,7 +137,6 @@ html[lang=zh-CN] .af-lead h1{line-height:1.22;letter-spacing:-.045em}
 .af-links{margin-top:20px;gap:19px}
 .af-primary,.af-more{font-size:13px;gap:9px}
 .af-primary{min-height:45px;padding:0 18px}
-.af-id{display:none}
 .ocean{top:41%;bottom:3%}
 [data-vessel].ocean.offline{background-size:80% auto;background-position:center}
 .af-hero:after{background:linear-gradient(#04111e 41%,transparent 59%,transparent 86%,#04111e)}
@@ -196,7 +189,6 @@ html{scroll-behavior:auto}
 
 #af-in-kit{margin-left:auto;margin-right:12px;background:#0a2839;border:1px solid #5cbec588;color:var(--active);border-radius:30px;font-size:13px;min-height:36px;padding:0 14px}
 #af-in-kit:hover{background:#13415b}
-.af-window:has([data-motion][aria-pressed=true]) .af-connector i{animation-play-state:paused}
 
 @media(max-width:460px){#af-in-kit{font-size:12px;padding:0 9px;margin-right:8px}.af-window-head>span{letter-spacing:.04em}}
 @media(max-width:380px){.af-window-head>span{font-size:9px}.af-window .af-tool button{height:35px;width:35px}}

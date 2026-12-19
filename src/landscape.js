@@ -39,16 +39,58 @@ function city(){
  ${times(30,j=>`<ellipse cx="${550+91*Math.cos(j*2)}" cy="${222+j%6*5}" rx="${6+j%15}" ry="1.8" fill="#ffde97" opacity=".47"/>`)}
  </g>`
 }
+// Section through the basin. The bridge, handrails and graduated staff
+// share a waterline with the submerged mixer and sloping floor.
 function treatment(){
- return house(190,155,1.25)+house(534,152,1.7)+times(3,j=>place(270+j*48,156,1,`<rect x="-18" width="36" y="-100" height="100" fill="#89b1be"/><ellipse cy="-100" rx="18" ry="5" fill="#d2ecea"/><path d="M-15-98V0" stroke="#4c7d95" stroke-width="5"/>`))+
- `<g fill="none" stroke="#85b0bb" stroke-width="7"><path d="M0 105H218V155M370 71H422V150M692 94H758V169"/></g>`+
- [120,395,672].map(x=>place(x,164,1,`<path d="M-117 0V18A117 21 0 0 0 117 18V0Z" fill="#426579"/><ellipse rx="117" ry="24" fill="#9fbec9"/><ellipse rx="108" ry="19" fill="#195874"/><ellipse rx="88" ry="14" stroke="#53b7bf" fill="none"/><path d="M-112 0H112M0-20V0" stroke="#e1d0aa" stroke-width="4"/><rect x="-13" y="-21" width="26" height="19" rx="3" fill="#e1e7dc"/>`)).join('')
+ const rail=(x,y,len)=>place(x,y,1,`<path d="M0 0h${len}m0 7H0" stroke="#e8b563" stroke-width="2.4"/>
+   ${times(Math.floor(len/23)+1,j=>`<path d="M${j*23} -1v16" stroke="#e8b563" stroke-width="2.5"/>`)}`)
+ const tank=(x,y,s)=>place(x,y,s,`
+  <path d="M-133 0v19a133 25 0 0 0 266 0V0" fill="#65869c"/>
+  <ellipse rx="133" ry="25" fill="#d0dad8"/><ellipse rx="123" ry="20" fill="#1d657b"/>
+  <ellipse rx="96" ry="14" stroke="#92cacf" fill="none" stroke-width="2"/>
+  <path d="M-130 0H130" stroke="#264461" stroke-width="10"/>${rail(-130,-18,260)}
+  <rect x="-15" y="-26" width="30" height="24" rx="3" fill="#e8e4ce"/><rect x="-11" y="-21" width="21" height="7" fill="#487a95"/>
+  <path d="M-20-27h40" stroke="#284a62" stroke-width="4"/>`)
+ return `<path d="M0 156H800V188H0" fill="#39556a"/>
+   <g transform="translate(18 0)">
+    <path d="M0 147V71l126-22v99" fill="#86a6b3"/><path d="M126 49l82 30v71h-82" fill="#365577"/>
+    <path d="M-6 71l132-24 90 33" stroke="#dae5db" stroke-width="6" fill="none"/>
+    ${times(5,i=>`<rect x="${7+i*23}" y="86" width="17" height="32" fill="#22415d"/><rect x="${9+i*23}" y="89" width="6" height="26" fill="#8ecbd4"/>`)}
+    <path d="M142 146V88h48v58" fill="#1a364e"/>${times(5,i=>`<path d="M145 ${92+i*9}h42" stroke="#557790" stroke-width="4"/>`)}
+   </g>
+   ${times(3,i=>place(266+i*48,144,1,`<rect x="-20" y="-86" width="40" height="86" fill="#769fb2"/><ellipse cy="-86" rx="20" ry="6" fill="#c8dedc"/><path d="M-11 -81v80" stroke="#add0d3" stroke-width="8"/><path d="M-21 -64h42M-21 -29h42" stroke="#536d84" stroke-width="4"/>`))}
+   <path d="M268 58V39H459V143M316 58V39M364 58V39" stroke="#a5bfcb" stroke-width="6" fill="none"/>
+   ${times(9,j=>place(504+j*39,148,.85+j%4*.16,shrub))}
+   ${tank(167,150,1.16)}${tank(540,136,.96)}
+   <path d="M0 189H720L741 182H800M778 189v152" fill="none" stroke="#94aeb8" stroke-width="17"/>
+   <path d="M0 184H722M772 190v151" fill="none" stroke="#e6e4d6" stroke-width="4"/>
+   ${rail(0,164,730)}
+   <path d="M0 194L0 332H792" stroke="#355773" stroke-width="15" fill="none"/>
+   <path d="M0 328H800" stroke="#d9dfd8" stroke-width="7"/>${rail(637,306,159)}
+   <path d="M748 284v163" stroke="#f2e8c6" stroke-width="13"/>
+   ${times(12,j=>`<path d="M742 ${315+j*11}h${j%3?6:12}" stroke="#203c59" stroke-width="4"/>`)}
+   <rect x="731" y="273" width="34" height="27" rx="3" fill="#e5e9d5" stroke="#536b84" stroke-width="3"/><path d="M738 282h19" stroke="#246478" stroke-width="6"/>
+ `
+}
+function basin(){
+ return `<path d="M0 347h27v122l319 9 98 25 98-25 228-8V347h30v173H0Z" fill="#597589"/>
+  <path d="M27 347v122l319 9 98 25 98-25 228-8V347" stroke="#83b7bd" stroke-width="5" fill="none"/>
+  <path d="M34 461l312 10 98 18 98-18 223-7v6l-223 8-98 25-98-25-312-9Z" fill="#96755c" opacity=".75"/>
+  <g stroke="#9fbdc5" stroke-width="6" fill="none"><path d="M49 344v114h49v-40M71 344v65"/></g>
+  <path d="M35 389h28v44H35zM60 399h61v24H60z" fill="#51738a" stroke="#b2d1d5" stroke-width="2"/>
+  <path d="M66 406h46" stroke="#e2b96a" stroke-width="7"/>
+  <path d="M118 411h20M137 411q-16-38 9-33l-4 31q14 36-10 33Z" stroke="#b6e1e0" stroke-width="5" fill="#80bccb"/>
+  <circle cx="139" cy="411" r="8" fill="#ebce8d"/>
+  ${times(5,j=>`<path class="ps-flow" style="animation-delay:-${j*.64}s" d="M160 ${389+j*11} C282 ${360+j*27} 388 ${413+j*22} 519 ${384+j*19}S684 ${405+j*8} 705 ${375+j*15}" stroke="#87dbe4" stroke-width="${j===2?3:1.6}" stroke-dasharray="32 28 8 18" stroke-linecap="round" fill="none" opacity=".48"/>`)}
+  <path d="M689 323v77" stroke="#adc0be" stroke-width="4"/><rect x="678" y="392" width="22" height="43" rx="5" fill="#b7cdd0"/><path d="M678 403h22m-22 22h22" stroke="#2b4556" stroke-width="6"/>
+  <circle cx="689" cy="436" r="4" fill="#93ffdd"/>
+  <path d="M748 347v110" stroke="#c6d4c9" stroke-width="13"/>${times(10,j=>`<path d="M742 ${351+j*11}h${j%3?6:12}" stroke="#203c59" stroke-width="4"/>`)}`
 }
 const routes=[
  "M128 243C137 193 312 202 407 208S698 194 696 246C694 287 557 261 473 279S258 316 170 287Q122 276 128 243Z",
  "M91 252C86 217 216 191 346 209S485 259 582 257S723 229 730 274C737 319 512 327 392 286S101 315 91 252Z",
  "M110 248C110 182 302 197 405 239S667 331 692 258C717 185 526 178 405 239S110 314 110 248Z",
- "M122 227C124 190 691 197 690 231C689 265 475 248 418 271C361 294 655 264 659 301C663 330 114 323 108 293C102 263 299 279 303 256C307 233 120 262 122 227Z"
+ "M108 243C109 212 263 224 393 224S682 211 682 242C682 274 496 246 441 267C396 286 576 266 577 292C578 314 104 314 104 291C104 266 330 285 326 262C321 241 108 276 108 243Z"
 ]
 const palettes=[['#123459','#efb78b','#1d8797','#074965'],['#132b54','#87bbcf','#306d90','#103452'],['#064168','#96e6e0','#299ca9','#085277'],['#303867','#c4bde2','#4389a0','#152a58']]
 export function landscape(i){
@@ -61,7 +103,7 @@ export function landscape(i){
   place(228,417,1.22,shrimp,-9)+`<g transform="translate(488 427) scale(-.93 .93) rotate(-13)">${shrimp}</g>`+place(644,388,.75,shrimp,9),
   `<path class="ps-plume" d="M452 344Q573 404 398 428T237 520H635Q749 408 712 341Z" fill="url(#effluent)" opacity=".7" filter="url(#rough)"/>${times(130,j=>`<circle cx="${497+186*Math.sin(j*.33)}" cy="${350+(j*23)%145}" r="${j%4+1}" fill="#edba79" opacity=".44"/>`)}`+place(117,415,1.5,fish(0),8)+place(190,448,.84,fish(2)),
   times(13,j=>place(102+(j*73)%600,379+Math.sin(j*1.9)*20+j*5,.66+j%4*.18,fish(j),-8))+`<path d="M0 410Q217 383 401 414T800 410V520H0" fill="#2755ac" opacity=".18"/>`,
-  times(5,j=>place(105+j*148,499,1,`<path d="M-52 4V-9H52V4" stroke="#99d1d7" stroke-width="4" fill="#153344"/>${times(30,k=>`<circle class="ps-bubble" cx="${Math.cos(k)*48}" cy="${-k*4-10}" r="${2+k%5}" fill="#aaddff18" stroke="#b0faff" opacity=".58" style="animation-delay:-${k*.38}s"/>`)}`))
+  basin()
  ][i]
  return `<svg viewBox="0 0 800 520" class="ps-section-art" aria-hidden="true"><defs>
  ${grad('ps-sky',sky,horizon)}${grad('ps-surface',water,bed)}${grad('ps-deep',bed,'#021726')}${grad('shell','#fff3d0','#f77955')}${grad('fish','#c8f9fb','#37b0c4')}
@@ -78,7 +120,7 @@ export function landscape(i){
  <path d="M0 346H800V520H0Z" fill="url(#ps-deep)"/>
  ${times(9,j=>`<path d="M${j*110} 348l-138 172h75l114-172Z" fill="#94f5ef" opacity=".04"/>`)}
  <path d="M0 347Q25 341 50 347${'t50 0'.repeat(15)}" stroke="#87e9ee" fill="none" stroke-width="3"/>
- ${times(54,j=>`<circle class="ps-bubble" cx="${j*61%800}" cy="${382+j*41%139}" r="${j%4+1}" stroke="#b4f7ff" fill="none" opacity=".4" style="animation-delay:-${j*.4}s"/>`)}
+ ${i===3?'':times(54,j=>`<circle class="ps-bubble" cx="${j*61%800}" cy="${382+j*41%139}" r="${j%4+1}" stroke="#b4f7ff" fill="none" opacity=".4" style="animation-delay:-${j*.4}s"/>`)}
  ${i===3?'':times(38,j=>place(j*23-20,523,.4+Math.sin(j*9)**2,`<path d="M0 0Q-24-20-14-41Q-10-19 0-15Q-9-40 6-62Q2-31 7-19L22-32Q16-11 8 0" fill="#0a5258"/>`))}
  ${below}
  <path class="ps-path" d="${routes[i]}" stroke="#b6ffff" fill="none" stroke-width="2.4" stroke-dasharray="8 8"/>
@@ -106,8 +148,10 @@ export function route(stage){
    position=(position+Math.min(65,now-last)/25500)%1;last=now
    pose();frame=requestAnimationFrame(loop)
  }
+ const chapter=stage.closest('.ps-scroll')
+ chapter.addEventListener('chapterchange',sync)
  function sync(){
-   running=visible&&!paused&&!document.hidden
+   running=visible&&!paused&&!document.hidden&&(!chapter.dataset.chapter||chapter.dataset.chapter==='current')
    craft.stationary=!running
    craft.dispatchEvent(new Event('routepose'))
    stage.classList.toggle('still',!running)

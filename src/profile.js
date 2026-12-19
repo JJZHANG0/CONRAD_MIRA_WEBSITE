@@ -9,7 +9,7 @@ export function profile(shell){
  canvas.width=800
  canvas.height=540
  const ctx=canvas.getContext('2d')
- shell.querySelector('.ps-water-label').textContent=t('Water profile · Simulated readings','水质剖面 · 模拟数据')
+ mount.setAttribute('aria-label',t('Water profile with simulated readings','模拟水质剖面'))
  const names=['do','temp','ph']
  let metric=shell.querySelector('[data-metric][aria-pressed=true]').dataset.metric
  let seconds=1,visible=false
@@ -36,8 +36,8 @@ export function profile(shell){
    }
    ctx.clearRect(0,0,800,540)
    ctx.save()
-   ctx.translate(400,294)
-   if(view==='overview'){ctx.transform(.85,.19,-.48,.62,0,0)}
+   ctx.translate(400,270)
+   if(view==='overview'){ctx.transform(.86,.22,-.49,.78,0,0)}else ctx.scale(1.13,1.22)
    ctx.drawImage(plane,-336,-198,672,396)
    ctx.strokeStyle='#ffffff50'
    ctx.lineWidth=1.5
@@ -52,5 +52,5 @@ export function profile(shell){
  updateLegend(metric)
  paint()
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(mount)
- if(!reduced)setInterval(()=>{if(visible&&!document.hidden){seconds+=.2;paint()}},200)
+ if(!reduced)setInterval(()=>{if(visible&&!document.hidden&&(!shell.dataset.chapter||shell.dataset.chapter==='current')){seconds+=.2;paint()}},200)
 }

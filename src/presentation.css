@@ -6,7 +6,7 @@
 }
 body{--aqua:var(--sky);--blue:var(--indigo);--body:var(--ps-copy);--edge:var(--ps-line);background:var(--night)}
 body:has(dialog[open]){overflow:hidden}
-h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
+h1,h2,.af-progress h3{color:var(--sand)}
 .ps-logo{position:relative;display:block;aspect-ratio:3.19;overflow:hidden;width:clamp(150px,12vw,198px)}
 .ps-logo img{display:block;position:absolute;width:126%;height:auto;left:-12.4%;top:-20%}
 .site-header,.site-footer{background:var(--sand);color:var(--indigo);border-color:#2d33502b}
@@ -32,17 +32,15 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
 .af-hero .af-label{font-size:clamp(16px,1.35vw,24px);font-weight:700;line-height:1.35;letter-spacing:.036em}
 .af-lead h1 span{background:none;color:var(--sky)}
 .af-hero-foot .af-more,.af-hero-foot button,.af-tool button,.af-dir{color:var(--sand);background:#2d335070}
-.af-hero .af-id i{display:none}
-.af-primary,.ps-order>.button{background:var(--sky);color:#11192c;border-color:transparent;font-weight:650}
-.af-primary:hover,.ps-order>.button:hover{background:var(--sand);color:var(--indigo)}
-.af-engineering,.af-dock,.ps-smart,.ps-order,.ps-capabilities article,.af-answer .af-chips span,.af-catalog button,.ps-choices label,.ps-probes label,.ps-presets button,.ps-order-actions button{background:var(--indigo)}
+.af-primary{background:var(--sky);color:#11192c;border-color:transparent;font-weight:650}
+.af-primary:hover{background:var(--sand);color:var(--indigo)}
+.af-engineering,.af-dock,.af-answer .af-chips span,.af-catalog button,.ps-choices label,.ps-probes label,.ps-presets button{background:var(--indigo)}
 .af-dock,.af-engineering{background:linear-gradient(150deg,#1e263e,var(--night))}
 .af-window,.af-preview{background:radial-gradient(ellipse at 50% 30%,#3a5474,transparent 70%),#1d253f}
 #af-in-kit,.af-window-head .af-tool button{background:#192239}
 .ps-presets button[aria-pressed=true],.ps-choices label:has(input:checked),.ps-probes label:has(input:checked){color:white;background:#304f69;border-color:var(--sky)}
 #ps-selection input{accent-color:var(--sky)}
-.ps-presets button:hover,.ps-order-actions button:hover{border-color:var(--sky)}
-.ps-capabilities svg,.ps-steps article b,.ps-smart header p{color:#a3d4e9}
+.ps-presets button:hover{border-color:var(--sky)}
 .af-answer .af-chips span{background:transparent}
 .af-answer .af-more,.af-options .af-more{color:#98cfe6}
 .language-dialog{
@@ -141,7 +139,6 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
 .ps-comparison{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:7%;align-items:center}
 .ps-depth .af-chart-title{justify-content:center}
 .ps-depth .af-report svg{max-height:43svh;margin:15px 0}
-.ps-depth .ps-low{transform-origin:388px 247px;transition:opacity .75s ease,transform .9s cubic-bezier(.2,.6,.25,1)}
 .ps-depth .ps-profile{padding-block:20px;margin:26px 0 0}
 .ps-profile>div>div{background:#56647f70}
 .ps-profile .emphasis{color:white}
@@ -158,7 +155,7 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
 #scene,#scene canvas{display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom}
 #scene{position:absolute;inset:0}
 #scene canvas{cursor:grab}
-.ps-water-label,.ps-map #loadingScreen{position:absolute;top:14px;left:16px;color:var(--ps-copy);font-size:15px;pointer-events:none}
+.ps-map #loadingScreen{position:absolute;top:14px;left:16px;color:var(--ps-copy);font-size:15px;pointer-events:none}
 .ps-map #loadingScreen{inset:0;display:grid;place-items:center;background:var(--night);z-index:2}
 .ps-depth-line{display:flex;align-items:baseline;justify-content:space-between;font-size:18px;line-height:1.35;margin-bottom:16px}
 #depthOutput{font-size:19px;color:var(--sky);font-variant-numeric:tabular-nums}
@@ -210,7 +207,6 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
  .ps-depth .ps-profile>div{margin-top:7px;grid-template-columns:59px 1fr 38px}
  .ps-depth .ps-profile b{height:7px}
  .ps-water{height:min(43svh,90vw,440px)}
- .ps-water-label{font-size:14px;top:4px;left:0}
  .ps-chart{gap:12px}
  .ps-depth-line{font-size:16px;margin:0 0 10px}
  #depthOutput,#depthOutput strong{font-size:21px}
@@ -260,10 +256,10 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
 }
 @media(prefers-reduced-motion:reduce){
  .ps-fish,.ps-tail{animation:none}
- .ps-case,.ps-depth #ps-interpret>div,.ps-depth .ps-low{transition:none}
+ .ps-case,.ps-depth #ps-interpret>div{transition:none}
 }
 /* The configuration summary stays reachable on a phone. */
-.ps-review,#ps-back,.ps-print-logo{display:none}
+.ps-review,#ps-back{display:none}
 .ps-config .ps-intro h1,html[lang=zh-CN] .ps-config .ps-intro h1{font-size:clamp(28px,4vw,68px);text-wrap:balance}
 .ps-config input[aria-invalid=true]{outline:2px solid #ffb675}
 #probe-list input{scroll-margin-top:60px}
@@ -272,7 +268,7 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
  .ps-config .ps-intro p{margin-top:12px}
  .ps-config .ps-form-grid{gap:12px}
  #ps-selection{position:relative;min-width:0}
- .ps-order,.ps-config .ps-form-grid>*{min-width:0}
+  .ps-config .ps-form-grid>*{min-width:0}
  #ps-selection legend{font-size:22px;margin-bottom:12px}
  #ps-selection fieldset{margin-bottom:24px}
  .ps-review{display:flex;position:sticky;bottom:0;align-items:center;justify-content:space-between;
@@ -280,17 +276,9 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
  border-top:1px solid var(--ps-line);margin:0 calc(-1 * var(--ps-pad));padding:10px var(--ps-pad) calc(10px + env(safe-area-inset-bottom));gap:8px;font-size:16px}
  .ps-review button{min-height:44px;border-radius:28px;white-space:nowrap;padding:0 18px;background:var(--sand);color:var(--indigo);font-weight:600}
  #ps-back{display:block;margin:auto;color:#abdcf3;font-size:16px;min-height:46px;margin-top:8px}
- .ps-order:focus{outline:none}
  #ps-selection :is(input,label){scroll-margin-bottom:85px}
  .ps-config .ps-choices:has(input[name=kit]){grid-template-columns:1fr 1fr}
  .ps-config .ps-choices,.ps-probes{gap:10px}
- .ps-order dl>div{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
- .ps-order dd{overflow-wrap:anywhere}
- .ps-config .ps-order dd,.ps-config .ps-order dt{font-size:16px}
- .ps-config .ps-order p{font-size:15px}
- .ps-config .ps-order h2{font-size:24px}
- .ps-config .ps-order{scroll-margin-top:14px}
- .ps-order-actions button{min-height:46px}
  #ps-selection input{min-width:19px}
  .ps-config .ps-choices label,.ps-probes label{gap:8px;min-height:52px}
  .ps-review span{font-size:15px;line-height:1.4}
@@ -300,14 +288,8 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
  .ps-review button{font-size:15px;padding-inline:12px}
  .ps-review span{font-size:14px}
  .ps-config .ps-choices span,.ps-config .ps-probes span{font-size:15px}
- .ps-order-actions{display:grid;grid-template-columns:1fr}
 }
-@media print{
- .ps-print-logo{display:block;width:200px;margin:0 auto 18px}
- .ps-config .ps-order h2{color:var(--indigo)}
- .ps-order h2:before{content:''}
- .ps-config .ps-order,.ps-config{background:white}
-}
+
 /* Compact portrait devices and landscape phones */
 @media(max-height:690px) and (max-width:799px){
  .ps-solutions .ps-stage{max-width:38svh}
@@ -349,7 +331,6 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
  .ps-depth .ps-profile{font-size:14px;margin-top:6px;padding:5px 0 0;border-bottom:none}
  .ps-depth .ps-profile>div{margin-top:4px}
  .ps-water{height:calc(100svh - 155px)}
- .ps-water-label{font-size:12px;top:1px;left:4px}
  .ps-metrics{grid-template-columns:repeat(3,1fr);gap:5px}
  .ps-measure button.metric{grid-template-columns:1fr;justify-items:center;gap:4px;padding:6px 1px;font-size:14px;align-content:space-between;text-align:center}
  .ps-measure button.metric strong{font-size:20px}
@@ -374,11 +355,8 @@ h1,h2,.af-progress h3,.ps-smart h3,.ps-capabilities h2{color:var(--sand)}
 .ps-depth .af-chart-title{text-align:center}
 .ps-chart .ps-water{background:#171d34}
 .af-hero .ocean canvas{transition-duration:.25s}
-.ps-config .ps-order-actions{align-items:stretch}
-.ps-config .ps-order button{min-height:46px}
 @media(max-width:799px){
  .ps-config .ps-intro h1{line-height:1.22}
- .ps-config .ps-order-actions button{font-size:15px}
  .ps-scroll .af-chart-title strong{font-size:15px}
  .af-hero .af-label{font-size:clamp(14px,3.92vw,19px)}
  .af-hero-foot .af-more{min-height:44px}

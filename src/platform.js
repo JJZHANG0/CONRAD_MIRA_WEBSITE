@@ -7,7 +7,6 @@ const zh=language==='zh'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const url=name=>'./'+name+'.html?lang='+(zh?'zh':'en')
 const arrow='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>'
-const play=(what='')=>`<button class="af-pause" data-motion data-play="${t('Play ','播放')+what}" data-stop="${t('Pause ','暂停')+what}" aria-label="${t('Pause ','暂停')+what}"><i></i></button>`
 const label=(en,cn)=>`<div class="af-label">${t(en,cn)}</div>`
 function hero(){
  return `<section class="af-hero">
@@ -17,37 +16,41 @@ function hero(){
     <p>${t('Pool Sentinel samples at different depths along a planned route and maps where to check again.','从水面到池底，按计划巡测，沿途分层采样。<br>将异常标在地图上，让下一次复测更有方向。')}</p>
     <div class="af-links"><a class="button af-primary" href="#solutions">${t('See solutions','选择场景方案')}${arrow}</a><a class="af-more" href="#sensors">${t('Compare probes','选择探头')}${arrow}</a></div>
    </div>
-   <div class="af-id"> ${t('Product visualization','产品效果演示')}</div>
-   <div class="af-hero-foot"><a href="#solutions"><span>↓</span> ${t('EXPLORE SOLUTIONS','下滑探索方案')}</a><div>${t('Drag to rotate','拖动旋转')}<button data-reset aria-label="${t('Reset angle','重置角度')}">↺</button></div></div>
+   <div class="af-hero-foot"><a href="#solutions"><span>↓</span> ${t('EXPLORE MORE','下滑探索更多')}</a><div>${t('Drag to rotate','拖动旋转')}<button data-reset aria-label="${t('Reset angle','重置角度')}">↺</button></div></div>
   </section>`
 }
-export function home(){return '<main id="main">'+hero()+solutions()+report()+waterMap()+dock()+'</main>'}
-export function solutions(page=false){
- const h=page?'h1':'h2'
+export function home(){
+ return `<main id="main">
+   <div class="ps-cover ps-opening"><div class="ps-track">${hero()}</div></div>
+   ${solutions()}${report()}${waterMap()}
+   <div id="sensors" class="ps-cover ps-closing"><div class="ps-track">${dock()}</div></div>
+ </main>`
+}
+function solutions(){
  return `<section class="ps-scroll ps-solutions" id="solutions"><div class="ps-pin">
- <div class="ps-shore"><${h}>${t('What do you need to monitor?','你的水域，需要关注什么？')}</${h}>
+ <div class="ps-shore"><h2>${t('What do you need to monitor?','你的水域，需要关注什么？')}</h2>
  <div class="af-tabs">${bundles.map((b,i)=>`<button data-case="${i}"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="${b.icon}"/></svg>${b.name}</button>`).join('')}</div>
  <div class="ps-study">
  <div class="ps-stage"><div class="ps-art"></div><div class="ps-cruise" data-vessel></div></div>
  <div class="af-answer">${bundles.map((b,i)=>`<div class="ps-case" inert aria-hidden="true">
    <h3>${b.title}</h3><p>${b.desc}</p>
    <div class="af-chips">${b.ids.map(id=>`<span data-code="${sensors[id].code}" style="--tone:${sensors[id].color}">${sensors[id].name}</span>`).join('')}</div>
-   <a class="af-more" href="${url('configure')}&kit=${i}">${t('Customize this package','选择这套方案')}${arrow}</a></div>`).join('')}</div></div></div>
+   <a class="af-more" href="${url('applications')}&kit=${i}">${t('Customize this package','选择这套方案')}${arrow}</a></div>`).join('')}</div></div></div>
  </div></section>`
 }
 export function dock(page=false){
  const h=page?'h1':'h2'
- return `<section class="af-dock af-zone ${page?'af-deck-page':''}" id="sensors">
+ return `<section class="af-dock af-zone ${page?'af-deck-page':''}"${page?' id="sensors"':''}>
  <div class="af-options">
  <${h}>${t('Choose what to measure','选择你关心的水质指标')}</${h}>
  <p>${t('Start with a sensor package or choose up to five probes. Navigation and control have their own connections.','定位和控制之外，船体另留五个探头接口。可以选用整套方案，也可以按需增减探头。')}</p>
  <div class="ps-presets">${bundles.map((b,i)=>`<button data-preset="${i}">${b.name}</button>`).join('')}</div>
  <div class="af-catalog">${sensors.map((s,i)=>`<button style="--tone:${s.color}" data-pick="${i}"><span>${s.name}</span><b></b></button>`).join('')}</div>
- <div class="af-links"><a class="button af-primary" id="ps-build">${t('Configure your robot','定制整机')}${arrow}</a><button class="af-more" id="af-restore">${t('Reset selection','恢复推荐')}</button></div>
+ <div class="af-links"><a class="button af-primary" id="ps-build">${t('Configure','定制整机')}${arrow}</a><button class="af-more" id="af-restore">${t('Reset selection','恢复推荐')}</button></div>
  <p class="af-note" id="af-note" role="status"></p>
  </div>
  <div class="af-window">
- <div class="af-window-head"><button id="af-in-kit"></button><div class="af-tool">${play(t('sensor showcase','探头展示'))}</div></div>
+ <div class="af-window-head"><button id="af-in-kit"></button></div>
     <div class="af-device" data-vessel></div>
     <div class="af-connector"><i></i></div>
     <div class="af-carousel">
@@ -55,7 +58,7 @@ export function dock(page=false){
      <div class="af-rail">${sensors.map((s,i)=>`<button data-view-probe="${i}" style="--tone:${s.color}" aria-label="${s.name}">${probe(i,s)}<span>${s.code}</span></button>`).join('')}</div>
      <button class="af-dir" data-dir="1" aria-label="${t('Next sensor','下一个传感器')}">${arrow}</button>
     </div>
-    <div class="af-detail"></div><div class="af-timer"><i></i></div>
+    <div class="af-detail"></div><div class="af-timer" aria-hidden="true"><i></i></div>
    </div>
  </section>`
 }
@@ -87,19 +90,18 @@ export function report(){
  <div class="ps-depth-copy">
  <div id="ps-interpret">${samples.map(([d,v,title,note])=>`<div aria-hidden="true"><h3>${title}</h3><p>${note}</p></div>`).join('')}</div>
  <div class="ps-profile"><strong>${t('Dissolved oxygen at B','B 点溶解氧')} · mg/L</strong>
- ${samples.map(([d,v],j)=>`<div><span>${d} m</span><div><b style="width:${v[1]*12}%;background:${['#70B0CC','#6dc6bc','#ffbb73'][j]}"></b></div><strong>${v[1].toFixed(1)}</strong></div>`).join('')}</div>
+ ${samples.map(([d,v],j)=>`<div><span>${d} m</span><div><b style="width:${v[1]*12}%;background:${['#4c9dff','#ffd475','#ff785c'][j]}"></b></div><strong>${v[1].toFixed(1)}</strong></div>`).join('')}</div>
  </div></div></div></div></section>`
 }
 function initReport(){
  const report=document.querySelector('.ps-depth')
  if(!report)return
- const spot=report.querySelector('.ps-low')
+ const fields=report.querySelectorAll('.oxygen-field')
  const labels=report.querySelectorAll('.ps-reading')
  const notes=report.querySelectorAll('#ps-interpret>div')
  const bars=report.querySelectorAll('.ps-profile>div')
  scrollSteps(report,'[data-sample]',i=>{
-   spot.style.opacity=[.08,.57,1][i]
-   spot.style.transform='scale('+[.46,.71,1][i]+')'
+   fields.forEach((field,j)=>field.classList.toggle('current',i===j))
    notes.forEach((note,j)=>{
      note.setAttribute('aria-hidden',i!==j)
      bars[j].classList.toggle('emphasis',i===j)
@@ -117,12 +119,21 @@ function surveyMap(){
     <defs>
      <clipPath id="outline"><path d="M57 92Q68 44 166 54L436 45Q498 42 509 108L482 313Q478 356 395 352L110 363Q43 356 45 291Z"/></clipPath>
      <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle r="1.4" fill="#fff" opacity=".3" cx="2" cy="2"/></pattern>
-     ${[['#125391','#0b345c'],['#1bcab0','#107faf00'],['#ffb65d','#2bc1b100']].map(([a,b],i)=>`<radialGradient id="contour${i}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('')}
+     ${[
+       ['#1556b9','#338af0','#2697d5','#397dd3'],
+       ['#147ebf','#35c8c5','#ffd475','#10b9bc'],
+       ['#1cbfbd','#63d6ab','#ff654d','#ffd06f']
+     ].map(([a,c,b,edge],i)=>`
+       <linearGradient id="pond${i}" x2=".18" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+       <radialGradient id="dip${i}"><stop stop-color="${b}"/><stop offset=".24" stop-color="${b}"/>
+         <stop offset=".57" stop-color="${edge}"/><stop offset="1" stop-color="${edge}" stop-opacity="0"/>
+       </radialGradient>`).join('')}
     </defs>
     <g clip-path="url(#outline)">
-     <rect width="560" height="404" fill="url(#contour0)"/>
-     <ellipse cx="345" cy="221" rx="320" ry="231" fill="url(#contour1)"/>
-     <ellipse class="ps-low" cx="388" cy="247" rx="153" ry="136" fill="url(#contour2)"/>
+     ${[125,172,221].map((radius,i)=>`<g class="oxygen-field ${i===0?'current':''}">
+      <rect width="560" height="404" fill="url(#pond${i})"/>
+      <ellipse cx="389" cy="245" rx="${radius}" ry="${radius*.83}" transform="rotate(-19 389 245)" fill="url(#dip${i})"/>
+     </g>`).join('')}
      <rect width="560" height="404" fill="url(#dots)"/>
      ${Array.from({length:12},(_,i)=>`<path d="M-61 0C-66 -30 -36 -53 -6 -49S69 -40 68 -4 48 51 -5 47 -54 31 -61 0Z" fill="none" stroke="#e0feff" stroke-opacity=".24" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(${389-i*4} ${245-i*3}) rotate(${i*6}) scale(${.5+i*.34})"/>`).join('')}
      <path d="M95 82 H427 Q490 82 472 120 T405 140 H156 C68 140 68 202 155 202 H405 C475 202 476 245 389 245 H149 C67 245 78 310 150 310 H410" fill="none" stroke="#ddffff" stroke-dasharray="5 5" opacity=".78" stroke-width="2"/>
@@ -134,7 +145,9 @@ function surveyMap(){
 }
 function onScreen(el,change) {
  let visible=false
- const sync=()=>change(visible && !document.hidden)
+ const chapter=el.closest('.ps-cover')
+ const sync=()=>change(visible&&!document.hidden&&(!chapter?.dataset.chapter||chapter.dataset.chapter==='current'))
+ chapter?.addEventListener('chapterchange',sync)
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.08}).observe(el)
  document.addEventListener('visibilitychange',sync)
 }
@@ -152,33 +165,33 @@ export function activate(){
    $('#af-in-kit').setAttribute('aria-pressed',chosen)
    $('#af-in-kit').setAttribute('aria-label',sensors[current].name+' · '+(chosen?t('Remove','移除'):t('Add','加入')))
  }
- function refresh(){
+ function refresh(changed=true){
    showStatus()
    $('#af-note').textContent=notice
-   $('#ps-build').href=url('configure')+'&kit='+kit+'&probes='+selected.join(',')
+   const order=url('applications')+'&kit='+kit+'&probes='+selected.join(',')
+   $('#ps-build').href=order
+   // Only carry explicit edits through navigation. A visit alone preserves the saved draft.
+   if(changed)all('a[href^="./applications.html?"]').forEach(a=>a.href=order)
    all('[data-preset]').forEach((b,i)=>b.setAttribute('aria-pressed',kit===i))
    all('[data-pick]').forEach((el,i)=>{
      el.setAttribute('aria-pressed',selected.includes(i))
      el.querySelector('b').textContent=selected.includes(i)?'✓':'+'
    })
  }
- function setKit(i){
-   kit=i;selected=[...bundles[i].ids];refresh()
+ function setKit(i,changed=true){
+   kit=i;selected=[...bundles[i].ids];refresh(changed)
  }
  const rail=$('.af-rail'),buttons=all('[data-view-probe]')
- const pause=$('.af-window [data-motion]')
- let timer,active=false,paused=reduced.matches
+ let timer,active=false
  function schedule(){
    clearTimeout(timer)
-   const running=active&&!paused
+   const running=active&&!reduced.matches
    $('.af-timer').classList.remove('running')
    if(running){
      void $('.af-timer').offsetWidth
      $('.af-timer').classList.add('running')
      timer=setTimeout(()=>focusProbe(current+1),3000)
    }
-   pause.setAttribute('aria-pressed',paused)
-   pause.setAttribute('aria-label',paused?pause.dataset.play:pause.dataset.stop)
  }
  function focusProbe(i){
    const n=sensors.length
@@ -197,7 +210,7 @@ export function activate(){
    $('.af-detail').innerHTML=`<div class="af-fade"><h3>${s.name} </h3><p>${s.description}</p></div>`
    schedule()
  }
- pause.onclick=()=>{paused=!paused;schedule();$('.af-dock').dispatchEvent(new CustomEvent('carouselpause',{detail:paused}))}
+ reduced.addEventListener('change',schedule)
  onScreen($('.af-window'),visible=>{active=visible;schedule()})
  buttons.forEach((b,i)=>b.onclick=()=>focusProbe(i))
  all('[data-dir]').forEach(b=>b.onclick=()=>focusProbe(current+Number(b.dataset.dir)))
@@ -231,5 +244,5 @@ export function activate(){
  })
  $('#af-in-kit').onclick=()=>all('[data-pick]')[current].click()
  $('#af-restore').onclick=()=>{setKit(kit);focusProbe(selected[0])}
- setKit(kit);focusProbe(selected[0])
+ setKit(kit,false);focusProbe(selected[0])
 }

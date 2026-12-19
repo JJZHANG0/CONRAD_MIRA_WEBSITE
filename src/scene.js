@@ -715,6 +715,33 @@ export async function init() {
     updateProbe();
   }
 
+  // Fit the projected water volume and the highest point of the vessel along
+  // its route. Keep the frame stable as the vessel moves and the probe descends.
+  const limits = pathPoints.map(p=>new THREE.Vector3(p.x, SURFACE_Y+2.65, p.z));
+  for(const x of [-1,1])for(const z of [-1,1]){
+    for(const y of [BOTTOM_Y-.53, SURFACE_Y+.12]){
+      limits.push(new THREE.Vector3(x*(WATER_W/2+.17), y, z*(WATER_D/2+.17)));
+    }
+  }
+  const projected=new THREE.Vector3();
+  function fitSurvey(){
+    camera.updateMatrixWorld();
+    let left=Infinity, right=-Infinity, bottom=Infinity, top=-Infinity;
+    for(const point of limits){
+      projected.copy(point).applyMatrix4(camera.matrixWorldInverse);
+      const x=-projected.x/projected.z, y=-projected.y/projected.z;
+      left=Math.min(left,x);right=Math.max(right,x);
+      bottom=Math.min(bottom,y);top=Math.max(top,y);
+    }
+    const slope=Math.max((right-left)/camera.aspect,top-bottom)/1.85;
+    camera.fov=2*Math.atan(slope)*180/Math.PI;
+    camera.updateProjectionMatrix();
+    const matrix=camera.projectionMatrix;
+    matrix.elements[8]=(left+right)/(2*slope*camera.aspect);
+    matrix.elements[9]=(top+bottom)/(2*slope);
+    camera.projectionMatrixInverse.copy(matrix).invert();
+  }
+
   function draw() {
     if (viewTransition) {
       const progress = clamp((performance.now() - viewTransition.start) / 800, 0, 1);
@@ -729,8 +756,8 @@ export async function init() {
     if (motionAllowed && !userInteracting) smoothPointer.lerp(pointer, .025);
     else smoothPointer.lerp(new THREE.Vector2(), .06);
     cameraOffset.set(smoothPointer.x * .33, -smoothPointer.y * .2, 0);
+    fitSurvey();
     camera.position.add(cameraOffset);
-    camera.updateProjectionMatrix();
     renderer.render(scene, camera);
 
     camera.position.sub(cameraOffset);
@@ -738,7 +765,7 @@ export async function init() {
 
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1);
-    if (!inViewport || document.hidden) return;
+    if (!inViewport || document.hidden || (shell.dataset.chapter && shell.dataset.chapter !== 'current')) return;
     if (!paused) {
       sweepT+=dt*.34;
       const d=Math.round(120*(1-Math.cos(sweepT)))/10;
@@ -783,8 +810,7 @@ export async function init() {
       controls.saveState();
     }
     camera.aspect = width / height;
-    camera.fov=Math.max(40,2*Math.atan(.405/camera.aspect)*180/Math.PI);
-    camera.updateProjectionMatrix();
+    fitSurvey();
     renderer.setSize(width, height);
   });
   resizeObserver.observe(mount);

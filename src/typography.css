@@ -1,0 +1,63 @@
+/* Self-hosted variable fonts. Latin numerals and units use DM Sans in both languages. */
+@font-face{
+ font-family:"DM Sans";
+ src:url('/fonts/dm-sans-latin.woff2') format('woff2');
+ font-weight:100 900;font-style:normal;font-display:swap
+}
+@font-face{
+ font-family:"Noto Sans SC Site";
+ src:url('/fonts/noto-sans-sc-site.woff2') format('woff2');
+ font-weight:400 700;font-style:normal;font-display:swap
+}
+:root{
+ --reading-font:"DM Sans","Noto Sans SC Site","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --display-font:"Avenir Next","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif
+}
+body{font-family:var(--reading-font);font-weight:430;line-height:1.5}
+h1,h2,.footer-top p,.language-motto{font-family:var(--display-font)}
+body :is(button,input,textarea,select,.af-label,.af-hero-foot,.ps-probes b,.af-reading strong,.af-ports>div,.ps-reading,.af-progress article>span){
+ font-family:var(--reading-font)
+}
+body :is(p,small,label,button,.af-answer,.ps-reading,.ps-profile,.ps-legend,.site-footer,.desktop-nav,.af-hero-foot){
+ font-kerning:normal
+}
+html[lang=zh-CN] :is(p,small,label,.ps-case .af-chips,.ps-probes,.rf-tech-nav,.site-footer .footer-bottom,.ps-measure){
+ letter-spacing:.012em
+}
+html[lang=en] :is(.ps-case p,.ps-depth-copy p,.af-options p,.tech-notes p,.contact-info p,#system-details p,.ps-faq p){
+ letter-spacing:.002em
+}
+.ps-measure,.ps-profile,.rf-packs,.ps-samples{font-variant-numeric:tabular-nums}
+.site-header .desktop-nav a,.site-header .language-toggle{font-weight:550}
+.site-footer .footer-bottom{font-weight:450}
+.ps-case p,.af-options>p,.ps-depth-copy p,.ps-faq p,.tech-notes p,.ts-row p,.contact-info p,.rf-points p{font-weight:420}
+
+@media(max-height:370px) and (min-width:550px){
+ .ps-depth .ps-profile{line-height:1.26}
+ .ps-map .metric span,.ps-map .ps-legend,.ps-depth .af-chart-title{line-height:1.22}
+ .ps-map .ps-measure button.metric{line-height:1.2}
+}
+
+/* Keep the graph, interpretation and levels on one screen when labels wrap. */
+@media(max-width:799px) and (min-height:756px) and (max-height:824px){
+ :is(.ps-solutions,.ps-depth) .ps-pin{padding-block:10px}
+ .ps-depth .ps-comparison{gap:12px}
+ .ps-depth .af-report svg{max-height:26svh}
+ .ps-depth .ps-profile{margin-top:9px;padding-top:8px}
+ .ps-depth .ps-profile>div{margin-top:5px}
+}
+@media(max-width:549px) and (max-height:625px){
+ .ps-depth .af-report svg{max-height:20svh;margin-block:3px}
+}
+@media(min-width:800px) and (min-height:551px) and (max-height:655px){
+ :is(.ps-solutions,.ps-depth) .ps-pin{padding-block:6px}
+ :is(.ps-solutions,.ps-depth) .ps-shore .af-tabs{margin-block:6px 10px}
+ :is(.ps-solutions,.ps-depth) .ps-shore .af-tabs button{padding-block:9px}
+ .ps-depth .ps-profile{margin-top:14px;padding-block:12px}
+}
+@media(min-width:800px) and (max-width:980px) and (min-height:551px) and (max-height:625px){
+ .ps-study .af-answer h3{font-size:22px;margin-bottom:7px}
+ .ps-study .af-chips{margin-block:5px;gap:6px}
+ .ps-study .af-chips span{padding:3px 6px;font-size:14px;min-height:26px}
+ .ps-study .af-answer .af-more{margin-top:5px}
+}
