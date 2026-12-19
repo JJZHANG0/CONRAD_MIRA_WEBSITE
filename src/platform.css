@@ -8,8 +8,9 @@ html{scroll-padding-top:72px}
 .af-hero{min-height:680px;height:100svh;max-height:1200px;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 70% 48%,#124760,#04111e 64%)}
 .ocean,.af-hero:after{position:absolute;inset:0;z-index:-2}
 .af-hero:after{content:'';z-index:-1;pointer-events:none;background:linear-gradient(90deg,#04111ef7,#04111ec9 24%,transparent 56%),linear-gradient(180deg,#04111e 0%,transparent 30%,transparent 76%,#04111e)}
-[data-vessel] canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .65s}
+[data-vessel] canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y pinch-zoom;opacity:0;transition:opacity .65s}
 [data-vessel].rendered canvas{opacity:1}
+.af-device:not(.rendered){background:url('/vessel.webp') center/contain no-repeat}
 [data-vessel] canvas:active{cursor:grabbing}
 .af-lead{margin-left:var(--gutter);padding-top:26px;max-width:43vw}
 .af-label,.af-hero-foot,.af-kicker{color:var(--aqua);font:500 12px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.12em;display:flex;gap:12px;align-items:center}

@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { water } from './water.js'
 import { assemble, separate } from './craft.js'
 export { assemble }
@@ -19,14 +18,35 @@ export function parts() {
   return source
 }
 
-export function studioScene(renderer,shadows=true){
+// Use the same prefiltered studio for every WebGL context. Generating the
+// cubemap on the phone used to stop scrolling on first entry to each view.
+let environment
+export function studioLight(){
+  return environment??=new T.ImageLoader().loadAsync('./studio.png').then(img=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=img.width
+    canvas.height=img.height
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(img,0,0)
+    const raw=ctx.getImageData(0,0,img.width,img.height).data
+    const values=new Uint16Array(raw.length)
+    for(let i=0;i<raw.length;i+=4){
+      values[i]=values[i+1]=values[i+2]=raw[i]+256*raw[i+1]
+      values[i+3]=0x3c00
+    }
+    const light=new T.DataTexture(values,img.width,img.height,T.RGBAFormat,T.HalfFloatType)
+    light.magFilter=light.minFilter=T.LinearFilter
+    light.mapping=T.CubeUVReflectionMapping
+    light.needsUpdate=true
+    return light
+  }).catch(()=>null)
+}
+
+export function studioScene(renderer,shadows=true,light=null){
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.14
-  const pmrem=new T.PMREMGenerator(renderer)
-  const studio=new RoomEnvironment()
   const scene=new T.Scene()
-  scene.environment=pmrem.fromScene(studio,.04).texture
-  studio.dispose();pmrem.dispose()
+  scene.environment=light
   scene.environmentIntensity=.71
   const key=new T.DirectionalLight(0xfff6e7,1.62)
   key.position.set(-200,500,-260);scene.add(key)
@@ -37,7 +57,8 @@ export function studioScene(renderer,shadows=true){
     renderer.shadowMap.enabled=true
     renderer.shadowMap.type=T.PCFSoftShadowMap
     key.castShadow=true
-    key.shadow.mapSize.set(1024,1024)
+    const size=innerWidth<800?512:1024
+    key.shadow.mapSize.set(size,size)
     Object.assign(key.shadow.camera,{top:390,bottom:-390,left:-390,right:390,near:10,far:1250})
     key.shadow.camera.updateProjectionMatrix()
     key.shadow.normalBias=1.1
@@ -47,31 +68,34 @@ export function studioScene(renderer,shadows=true){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 async function mount(el) {
-  const touring=el.classList.contains('ps-cruise')
+  const inspecting=el.classList.contains('rf-device')
   const hero=el.classList.contains('ocean')
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
-  const scene=studioScene(renderer,!touring)
+  const [cad,light]=await Promise.all([parts(),studioLight()])
+  const compact=matchMedia('(max-width:799px), (pointer:coarse)').matches
+  const scene=studioScene(renderer,!compact || inspecting,light)
   const camera=new T.OrthographicCamera(-400,400,300,-300,1,10000)
   camera.position.set(1030,710,-810)
   if(hero){
     const target=new T.Vector3(0,68,0)
     camera.position.sub(target).multiplyScalar(2.75).add(target)
   }
-  if(touring)camera.position.set(0,1050,1270)
   camera.lookAt(0,68,0)
   const sea=hero?water(scene):null
-  const {boat,levels,glow}=assemble(await parts())
+  const {boat,levels,glow}=assemble(cad)
   scene.add(boat)
   let w,h,time=0,offset=0,angle=0,pointer=null,last=0,open=0,visible=false,raf=0
   const section=el.closest('section')
-  const inspecting=el.classList.contains('rf-device')
-  let paused=reduced.matches
-  let resolution=1.6,weighted=16,count=0
+  let resolution=compact?1.45:1.6,weighted=16,count=0
+  let settling=false,contextLost=false
+  const dialog=document.getElementById('languageDialog')
   if(inspecting)boat.rotation.order="YXZ"
   let stern=0
   function pose(){
     offset=el.dataset.pose==='stern'?Math.atan2(1030,-810)-.18:el.dataset.pose==='expanded'?1.55:0
+    angle=offset+Math.atan2(Math.sin(angle-offset),Math.cos(angle-offset))
     pointer=null
+    settling=false
     request()
   }
   if(inspecting)new MutationObserver(pose).observe(el,{attributes:true,attributeFilter:['data-pose']})
@@ -79,12 +103,15 @@ async function mount(el) {
   drawing.setAttribute('aria-hidden','true')
   el.append(drawing)
   function resize(){
-    w=el.clientWidth; h=el.clientHeight
-    if(!w || !h)return
-    renderer.setPixelRatio(Math.min(resolution,devicePixelRatio,Math.sqrt(2350000/(w*h))))
+    const width=el.clientWidth,height=el.clientHeight
+    if(!width||!height)return
+    const ratio=Math.min(resolution,devicePixelRatio,Math.sqrt(2100000/(width*height)))
+    if(w===width && h===height && ratio===renderer.getPixelRatio())return
+    w=width;h=height
+    if(ratio!==renderer.getPixelRatio())renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false)
     const mobile=w<800
-    const scale=touring?Math.min(w,h)/630:hero?Math.min(w*(mobile?.79:.455),h*(mobile?.87:.79))/530:inspecting?Math.min(w*.92/550,h*.96/455):Math.min(w*.84,h*1.19)/570
+    const scale=hero?Math.min(w*(mobile?.79:.455),h*(mobile?.87:.79))/530:inspecting?Math.min(w*.92/550,h*.96/455):Math.min(w*.84,h*1.19)/570
     const x=hero&&!mobile?.69:.5, y=hero?(mobile?.55:.49):.515
     camera.left=-x*w/scale;camera.right=(1-x)*w/scale
     camera.top=y*h/scale;camera.bottom=(y-1)*h/scale
@@ -93,27 +120,35 @@ async function mount(el) {
     request()
   }
   const chapter=el.closest('.ps-scroll,.ps-cover')
-  chapter?.addEventListener('chapterchange',request)
+  chapter?.addEventListener('chapterchange',resume)
+  function resume(){last=0;request()}
   function request(){
     if(chapter?.dataset.chapter&&chapter.dataset.chapter!=='current')return
-    if(!raf && visible && !document.hidden)raf=requestAnimationFrame(draw)
+    if(!raf && visible && !document.hidden && !contextLost)raf=requestAnimationFrame(draw)
   }
   function draw(now){
     raf=0
-    const dt=Math.min(.08,(now-last)*.001);last=now
-    if(!paused && !pointer){
+    if(contextLost || !visible || document.hidden || (chapter?.dataset.chapter&&chapter.dataset.chapter!=='current'))return
+    const paused=reduced.matches
+    const dt=last?Math.min(.09,(now-last)*.001):1/60
+    last=now
+    // Water runs on simulation time, independently of the pointer lifecycle.
+    if(!paused){
       time+=dt
-      weighted=.94*weighted+.06*dt*1000
-      if(++count%72===0 && weighted>32 && resolution>.8){
-        resolution=Math.max(.8,renderer.getPixelRatio()*.82)
+      weighted+=.09*(dt*1000-weighted)
+      if(++count%36===0 && weighted>31 && renderer.getPixelRatio()>.85){
+        resolution=Math.max(.85,renderer.getPixelRatio()*.82)
+        weighted=16
         resize()
       }
     }
-    if(touring)paused=el.stationary
     const goal=Number(el.dataset.pose==='expanded')
     const blend=reduced.matches?1:1-Math.exp(-dt*6)
     open+=(goal-open)*blend
-    angle+=(offset-angle)*blend
+    const follow=pointer?.drag ? 23 : settling ? 13 : 6
+    const change=(offset-angle)*(paused ? 1 : 1-Math.exp(-dt*follow))
+    angle+=change
+    if(Math.abs(offset-angle)<.0001)settling=false
     const rear=Number(el.dataset.pose==='stern')
     stern+=(rear-stern)*blend
     if(inspecting){
@@ -124,36 +159,63 @@ async function mount(el) {
     }
     boat.rotation.x=-stern*.49
     boat.rotation.y=angle+(hero?-.08:.18)+.105*Math.sin(time*.42)
-    if(touring){
-      boat.rotation.y=el.course||0
-      if(visible)el.parentElement.querySelector('.ps-fallback')?.setAttribute('visibility','hidden')
-    }
     boat.rotation.z=.01*Math.sin(time*.83)
     boat.position.y=3.5*Math.sin(time*1.13)+(inspecting?68*(1-boat.scale.x)+13*stern*boat.scale.x+22*open:0)
     separate(levels,open)
     if(el.dataset.tint)glow.color.set(el.dataset.tint)
-    sea?.update(time,boat.rotation.y)
+    sea?.update(time,boat.rotation.y,settling&&!paused?change:0,dt)
     renderer.render(scene,camera)
-    el.classList.add('rendered')
+    if(!el.classList.contains('rendered'))el.classList.add('rendered')
+    if(dialog?.open)return
     if(!paused || Math.abs(stern-rear)>.001 || Math.abs(angle-offset)>.001 || Math.abs(goal-open)>.001)request()
   }
   drawing.addEventListener('pointerdown',e=>{
-    pointer={x:e.clientX,angle:offset};drawing.setPointerCapture(e.pointerId)
+    if(!e.isPrimary || e.button!==0 || pointer)return
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,angle:offset,drag:false}
+    drawing.setPointerCapture(e.pointerId)
   })
   drawing.addEventListener('pointermove',e=>{
-    if(!pointer)return
-    offset=pointer.angle+(e.clientX-pointer.x)*.009
+    if(pointer?.id!==e.pointerId)return
+    const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y
+    if(!pointer.drag){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<(e.pointerType==='touch'?6:2))return
+      if(e.pointerType==='touch' && Math.abs(dy)>Math.abs(dx)){
+        pointer=null
+        return
+      }
+      pointer.drag=true
+    }
+    offset=pointer.angle+dx*(e.pointerType==='touch' ? .012 : .009)
+    settling=true
     request()
   })
-  drawing.addEventListener('lostpointercapture',()=>{pointer=null;request()})
+  // A backgrounded phone may evict a WebGL context. Keep the matching
+  // still image until Three has restored its buffers and the first new frame.
+  drawing.addEventListener('webglcontextlost',()=>{
+    contextLost=true
+    pointer=null
+    el.classList.remove('rendered')
+  })
+  drawing.addEventListener('webglcontextrestored',()=>{
+    contextLost=false
+    resume()
+  })
+  dialog?.addEventListener('close',resume)
+  function release(e){
+    if(pointer?.id!==e.pointerId)return
+    pointer=null
+    request()
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])drawing.addEventListener(event,release)
   section.querySelector('[data-reset]')?.addEventListener('click',pose)
-  el.addEventListener('routepose',request)
+  reduced.addEventListener('change',resume)
   new MutationObserver(request).observe(el,{attributes:true,attributeFilter:['data-tint']})
-  new ResizeObserver(resize).observe(el)
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(el)
-  document.addEventListener('visibilitychange',request)
-  if(inspecting)pose()
   resize()
+  if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
+  new ResizeObserver(resize).observe(el)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(el)
+  document.addEventListener('visibilitychange',resume)
+  if(inspecting)pose()
 }
 const lazy=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){

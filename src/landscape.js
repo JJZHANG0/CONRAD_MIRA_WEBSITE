@@ -109,7 +109,8 @@ export function landscape(i){
  ${grad('ps-sky',sky,horizon)}${grad('ps-surface',water,bed)}${grad('ps-deep',bed,'#021726')}${grad('shell','#fff3d0','#f77955')}${grad('fish','#c8f9fb','#37b0c4')}
  <radialGradient id="sun"><stop stop-color="#fff2bd" stop-opacity=".56"/><stop offset="1" stop-color="#ffbf80" stop-opacity="0"/></radialGradient>
  <linearGradient id="effluent"><stop stop-color="#be8040" stop-opacity=".05"/><stop offset=".65" stop-color="#c08542" stop-opacity=".8"/><stop offset="1" stop-color="#e0aa4b"/></linearGradient>
- <filter id="rough" x="-30%" y="-35%" width="160%" height="180%"><feTurbulence baseFrequency=".023 .08" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26"/><feGaussianBlur stdDeviation="4"/></filter>
+ <linearGradient id="wake"><stop stop-color="#e1fffe" stop-opacity="0"/><stop offset="1" stop-color="#b1edef" stop-opacity=".7"/></linearGradient>
+ <filter id="rough" x="-30%" y="-35%" width="160%" height="180%">${matchMedia('(max-width:799px), (pointer:coarse)').matches?'':'<feTurbulence baseFrequency=".023 .08" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26"/>'}<feGaussianBlur stdDeviation="4"/></filter>
  </defs>
  <path fill="url(#ps-sky)" d="M0 0H800V180H0Z"/>
  <circle cx="516" cy="92" r="138" fill="url(#sun)"/><circle cx="516" cy="92" r="33" fill="#fff3c4" opacity=".94"/>
@@ -125,48 +126,57 @@ export function landscape(i){
  ${below}
  <path class="ps-path" d="${routes[i]}" stroke="#b6ffff" fill="none" stroke-width="2.4" stroke-dasharray="8 8"/>
  <g class="ps-waypoints"></g>
- <g class="ps-fallback"><image href="./robot-plan.webp" x="-25" y="-29" width="50" height="58" transform="rotate(90)"/></g>
+ <g class="ps-craft"><path d="M-21 -14L-62 -24Q-86 0 -62 24L-21 14Z" fill="url(#wake)"/><image href="./robot-plan.webp" x="-37" y="-41" width="74" height="82" transform="rotate(90)"/></g>
  </svg>`
 }
 export function route(stage){
- let track,markers,boat,trail
- const craft=stage.querySelector('.ps-cruise')
- let running=false,visible=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,position=0,length,frame=0
- const at=u=>track.getPointAtLength(((u%1+1)%1)*length)
+ const view=stage.querySelector('.ps-art')
+ const chapter=stage.closest('.ps-scroll')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let track,boat,trail,length,frame=0,last=0,position=.12,visible=false,current=0,shown=-1
+ const at=u=>track.getPointAtLength(((u+1)%1)*length)
  function pose(){
-  const p=at(position),a=at(position-.005),b=at(position+.005)
-  const dx=b.x-a.x,dy=b.y-a.y
-  boat.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`)
-  // Local bow is -Z. Undo the foreshortening of an orthographic camera above the water.
-  craft.course=Math.atan2(-dx,-dy/.637)
-  craft.style.left=p.x/8+'%';craft.style.top=p.y/5.2+'%'
-  trail.setAttribute('d','M'+Array.from({length:26},(_,j)=>{const q=at(position-.002*j);return q.x+' '+q.y}).join('L'))
+   const p=at(position),a=at(position-.004),b=at(position+.004)
+   const heading=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI
+   boat.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${heading})`)
+   trail.setAttribute('stroke-dashoffset',(.05-position)*length)
  }
  function loop(now){
-   frame=0
-   if(!running)return
-   position=(position+Math.min(65,now-last)/25500)%1;last=now
-   pose();frame=requestAnimationFrame(loop)
+   position=(position+Math.min(65,now-last)/25500)%1
+   last=now
+   pose()
+   frame=requestAnimationFrame(loop)
  }
- const chapter=stage.closest('.ps-scroll')
- chapter.addEventListener('chapterchange',sync)
+ function show(){
+   view.innerHTML=landscape(current)
+   track=view.querySelector('.ps-path')
+   boat=view.querySelector('.ps-craft')
+   const markers=view.querySelector('.ps-waypoints')
+   length=track.getTotalLength()
+   position=.12
+   markers.innerHTML=times(4,j=>{const p=at(j/4+.05);return place(p.x,p.y,1,'<circle r="11" fill="none" stroke="#afffff"/><circle r="5" fill="#dcffff"/>')})
+   // A dashed copy follows the same curve, without rebuilding 26 SVG points per frame.
+   trail=track.cloneNode(false)
+   trail.setAttribute('stroke-dasharray',length*.05+' '+length*.95)
+   trail.setAttribute('stroke-width','5')
+   trail.setAttribute('stroke-linecap','round')
+   trail.setAttribute('stroke','#a1ffed')
+   trail.setAttribute('opacity','.65')
+   markers.append(trail)
+   pose()
+   shown=current
+ }
  function sync(){
-   running=visible&&!paused&&!document.hidden&&(!chapter.dataset.chapter||chapter.dataset.chapter==='current')
-   craft.stationary=!running
-   craft.dispatchEvent(new Event('routepose'))
-   stage.classList.toggle('still',!running)
-   if(running&&!frame){last=performance.now();frame=requestAnimationFrame(loop)}
+   const active=visible&&!document.hidden&&(!chapter.dataset.chapter||chapter.dataset.chapter==='current')
+   if(active&&current!==shown)show()
+   const run=active&&!reduced.matches
+   stage.classList.toggle('still',!run)
+   if(run&&!frame){last=performance.now();frame=requestAnimationFrame(loop)}
+   if(!run&&frame){cancelAnimationFrame(frame);frame=0}
  }
+ chapter.addEventListener('chapterchange',sync)
  document.addEventListener('visibilitychange',sync)
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(stage)
- return i=>{
-  const view=stage.querySelector('.ps-art')
-  view.innerHTML=landscape(i)
-  track=view.querySelector('.ps-path');markers=view.querySelector('.ps-waypoints');boat=view.querySelector('.ps-fallback')
-  length=track.getTotalLength();position=.12
-  markers.innerHTML=times(4,j=>{const p=at(j/4+.05);return place(p.x,p.y,1,'<circle r="11" fill="none" stroke="#afffff"/><circle r="5" fill="#dcffff"/>')})+'<path fill="none" stroke="#a1ffed" stroke-width="5" stroke-linecap="round" opacity=".65"/>'
-  trail=markers.lastElementChild
-  if(craft.classList.contains('rendered'))boat.setAttribute('visibility','hidden')
-  pose();sync()
- }
+ reduced.addEventListener('change',sync)
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{rootMargin:'120px'}).observe(stage)
+ return i=>{current=i;sync()}
 }

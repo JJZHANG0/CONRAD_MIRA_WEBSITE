@@ -81,8 +81,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
 .ps-study .af-more{color:var(--aqua);font-size:18px;margin-top:14px;width:fit-content}
 .ps-study .af-chips{margin-top:20px}
 .ps-study .af-chips span{min-height:38px}
-.ps-cruise{pointer-events:none;position:absolute;transform:translate(-50%,-50%);width:14%;aspect-ratio:1;filter:drop-shadow(0 7px 4px #02243e99)}
-.ps-cruise.offline{display:none}
 .ps-wheel{animation:ps-spin 2.6s linear infinite}
 .ps-bubble,.ps-spray{animation:ps-rise 5s linear infinite}
 .ps-spray{animation-duration:1.4s}
@@ -240,7 +238,6 @@ html[lang=en] .af-lead h1{font-size:clamp(47px,5vw,96px);letter-spacing:-.045em}
  .ps-section-art,.ps-wheel,.ps-bubble,.ps-spray,.ps-plume,.ps-shrimp{animation:none}
 }
 .af-tool{flex-wrap:wrap}
-.ps-cruise.offline{background:none}
 html[lang=en] .af-lead h1{letter-spacing:-.055em}
 html[lang=en] .af-lead{max-width:44vw}
 @media(max-width:940px){.af-preview .af-tool{justify-content:center;gap:8px}}

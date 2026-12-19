@@ -22,7 +22,7 @@ const t = (en, zh) => language === 'zh' ? zh : en;
 const href = (name) => `./${name === 'home' ? 'index' : name}.html?lang=${language}`;
 const arrow = '<span aria-hidden="true">↗</span>';
 const link = (name, en, zh, style = 'text-link') => `<a class="${style}" href="${href(name)}">${t(en, zh)}${arrow}</a>`;
-const logo='<span class="ps-logo"><img src="./pool-sentinel.png" alt="Pool Sentinel" width="2161" height="728"></span>';
+const logo='<span class="ps-logo"><img src="./brand.webp" alt="Pool Sentinel" width="2161" height="728"></span>';
 document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
 const pageNames = {
  index:['Home','首页'],prototype:['Product','产品'],applications:['Solutions','解决方案'],
@@ -89,6 +89,15 @@ function impact(){
  ${report()}${cta()}</main>`
 }
 function explore(){return '<main id="main" class="af-page ps-map-page">'+techNav()+waterMap(true)+'</main>'}
+// Start the CAD file and environment in parallel with Three.js, after the
+// HTML, critical styles and navigation script have had the network to themselves.
+if(['index','prototype','product','explore'].includes(page)){
+ for(const [href,as] of [['./platform.glb','fetch'],['./studio.png','image']]){
+   const link=document.createElement('link')
+   Object.assign(link,{rel:'preload',href,as,crossOrigin:'anonymous'})
+   document.head.append(link)
+ }
+}
 const renderers = { index: home, configure, prototype, product, technology, applications:configure, impact, team, contact, explore };
 document.getElementById('app').innerHTML = header() + renderers[page]() + footer() + languageDialog();
 

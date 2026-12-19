@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pool Sentinel · Web asset export</title>
+<p>Run with the Vite development server. Save these files under public/.</p>
+<script type="module">
+import * as T from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+
+function save(canvas,name,type='image/png'){
+  const a=document.createElement('a')
+  a.href=canvas.toDataURL(type,.94)
+  a.textContent=a.download=name
+  document.body.append(a,document.createElement('br'))
+}
+
+const logo=new Image()
+logo.src='/pool-sentinel.png'
+await logo.decode()
+const canvas=document.createElement('canvas')
+canvas.width=720
+canvas.height=Math.round(canvas.width*logo.height/logo.width)
+const ctx=canvas.getContext('2d')
+ctx.imageSmoothingQuality='high'
+ctx.drawImage(logo,0,0,canvas.width,canvas.height)
+save(canvas,'brand.webp','image/webp')
+
+// The white studio has equal RGB components. Preserve its exact linear
+// half-float values in the R and G bytes of a lossless, opaque PNG.
+const renderer=new T.WebGLRenderer()
+const pmrem=new T.PMREMGenerator(renderer)
+const room=new RoomEnvironment()
+const target=pmrem.fromScene(room,.04,.1,100,{size:64})
+const {width,height}=target
+const pixels=new Uint16Array(width*height*4)
+renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
+if(!pixels.some((v,i)=>i%4===0&&v))throw Error('No studio light')
+canvas.width=width
+canvas.height=height
+const data=ctx.createImageData(width,height)
+for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i]!==pixels[i+1]||pixels[i]!==pixels[i+2])throw Error('Expected monochrome lighting')
+  data.data[i]=pixels[i]&255
+  data.data[i+1]=pixels[i]>>8
+  data.data[i+3]=255
+}
+ctx.putImageData(data,0,0)
+save(canvas,'studio.png')
+target.dispose()
+room.dispose()
+pmrem.dispose()
+renderer.dispose()
+</script>

@@ -9,7 +9,10 @@ export function water(scene){
   noise.wrapS=noise.wrapT=T.RepeatWrapping
   noise.magFilter=noise.minFilter=T.LinearFilter
   noise.needsUpdate=true
-  const uniforms={yaw:{value:0},n:{value:noise},clock:{value:0},center:{value:new T.Vector2()},span:{value:new T.Vector2()}}
+  // A pair of pressure waves leaves opposite ends of the floats. Each
+  // source stays in world space after emission, even if the drag reverses.
+  const wakes=Array.from({length:6},()=>new T.Vector4(0,0,0,0))
+  const uniforms={wakes:{value:wakes},wakeCount:{value:0},yaw:{value:0},n:{value:noise},clock:{value:0},center:{value:new T.Vector2()},span:{value:new T.Vector2()}}
   const mat=new T.ShaderMaterial({
     transparent:true,depthWrite:false,uniforms,
     vertexShader:`
@@ -23,6 +26,8 @@ export function water(scene){
     fragmentShader:`
       varying vec2 v,worldXZ;
       uniform float yaw;
+      uniform vec4 wakes[6];
+      uniform int wakeCount;
       uniform vec2 center,span;
       uniform sampler2D n;
       uniform float clock;
@@ -75,6 +80,27 @@ export function water(scene){
         color*=1.-.48*exp(-abs(edge)*.077);
         color+=vec3(.18,.32,.36)*reflection*(.68+.44*ringlet+.65*ripple);
         color+=vec3(.39,.67,.73)*contact*smoothstep(-.36,.38,ripple+.12);
+        // Concentric crests spread into the surrounding water. Only evaluate
+        // the narrow moving front near a live wake, never across the idle sea.
+        if(wakeCount>0 && dot(worldXZ,worldXZ)<340000. && bank>-3.){
+          float wake=0.;
+          for(int i=0;i<6;i++){
+            if(i>=wakeCount)break;
+            vec4 src=wakes[i];
+            vec2 delta=worldXZ-sign(dot(worldXZ,src.xy))*src.xy;
+            float age=clock-src.z;
+            float front=length(delta)-age*176.+ripple*5.;
+            float width=26.+age*16.;
+            float envelope=1.-smoothstep(0.,width,abs(front));
+            if(envelope>0.){
+              float facing=smoothstep(-.6,.43,dot(delta,worldXZ)/(1.+length(delta)*length(worldXZ)));
+              float phase=front*.23+age*2.2;
+              wake+=src.w*envelope*facing*(1.-smoothstep(.12,1.4,age))
+                   *(.64*cos(phase)+.36*cos(phase*2.));
+            }
+          }
+          color+=vec3(.41,.79,.86)*clamp(wake,-.16,.82);
+        }
         gl_FragColor=vec4(color,.96-.14*smoothstep(-22.,-2.,edge)*(1.-smoothstep(0.,7.,edge)));
       }`
   })
@@ -84,8 +110,25 @@ export function water(scene){
   quad.frustumCulled=false
   quad.renderOrder=2
   scene.add(quad)
+  let next=0,lastWake=-2,distance=0
   return {
     resize(w,h,x,y,s){uniforms.center.value.set(x,y);uniforms.span.value.set(w/(s*540),h/(s*540))},
-    update(t,yaw){uniforms.clock.value=t;uniforms.yaw.value=yaw}
+    update(t,yaw,turn,dt){
+      uniforms.clock.value=t
+      uniforms.yaw.value=yaw
+      distance+=Math.abs(turn)
+      if(distance>.048 && t-lastWake>.115 && Math.abs(turn)>.0001){
+        const direction=Math.sign(turn)
+        const x=next%2?128:165
+        const z=direction*(next%2?-196:153)
+        const c=Math.cos(yaw),s=Math.sin(yaw)
+        const strength=Math.min(.88,.23+Math.abs(turn)/Math.max(.001,dt)*.14)
+        wakes[next].set(x*c+z*s,z*c-x*s,t,strength)
+        next=(next+1)%wakes.length
+        lastWake=t
+        distance=0
+      }
+      uniforms.wakeCount.value=t-lastWake<1.4?wakes.length:0
+    }
   }
 }

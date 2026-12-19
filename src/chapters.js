@@ -50,6 +50,8 @@ function initSequence(header,reduce){
      })
    }
    if(opening&&enabled){
+     // The mobile layout folds its lead-in into the hero margin.
+     if(parseFloat(getComputedStyle(sections[0]).marginBottom)<0)edge=0
      const top=Math.min(0,innerHeight-panels[0].offsetHeight)
      sections[0].style.setProperty('--hero-top',top+'px')
    }

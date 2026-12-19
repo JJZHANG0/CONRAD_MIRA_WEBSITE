@@ -1,9 +1,8 @@
 import {fieldFunctions,layerValues,updateLegend} from './readings.js'
-import { parts, assemble } from './vessel.js';
+import { parts, assemble, studioLight } from './vessel.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './styles.css';
 
 const SEED = 20261116;
@@ -37,10 +36,15 @@ const tempV2 = new THREE.Vector3();
 const tempColor = new THREE.Color();
 const dummy = new THREE.Object3D();
 
+// Share startup work across frames, including when the user scrolls quickly
+// from the sampling chart into the map.
+const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+
 export async function init() {
   const mount = document.getElementById('scene');
   const shell = mount.closest('.ps-map');
 
+  const [cad,light]=await Promise.all([parts(),studioLight()]);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width = mount.clientWidth;
   let height = mount.clientHeight;
@@ -53,7 +57,7 @@ export async function init() {
   let inViewport = false;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, width<700?1.35:1.5));
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -65,20 +69,15 @@ export async function init() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.sky);
   scene.fog = new THREE.Fog(PALETTE.sky, 31, 82);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  scene.environment=light;
   scene.environmentIntensity = 0.52;
-  room.dispose();
-  pmrem.dispose();
-
   const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 240);
   const desktopCamera = new THREE.Vector3(20, 14, 25);
   const mobileCamera = new THREE.Vector3(21,15,26);
   camera.position.copy(width < 760 ? mobileCamera : desktopCamera);
   const controls = new OrbitControls(camera, renderer.domElement);
   function defaultTarget() { return new THREE.Vector3(0,-2.65,0); }
-  renderer.domElement.style.touchAction = 'pan-y';
+  renderer.domElement.style.touchAction = 'pan-y pinch-zoom';
   controls.target.copy(defaultTarget());
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
@@ -88,14 +87,24 @@ export async function init() {
   controls.maxPolarAngle = 1.47;
   controls.rotateSpeed = 0.42;
   controls.saveState();
-  controls.addEventListener('start', () => { userInteracting = true; viewTransition = null; });
+  // A finger resting on the map or starting a page swipe should not
+  // cancel an ongoing change of view. Yield only to an actual orbit.
+  controls.addEventListener('start', () => { userInteracting = true; });
+  let dragStart=null;
+  renderer.domElement.addEventListener('pointerdown',e=>{
+    if(e.isPrimary)dragStart={x:e.clientX,y:e.clientY};
+  });
   controls.addEventListener('end', () => { userInteracting = false; });
   mount.addEventListener('pointermove', e => {
+    if(userInteracting && dragStart && e.isPrimary){
+      const dx=Math.abs(dragStart.x-e.clientX),dy=Math.abs(dragStart.y-e.clientY);
+      if(e.pointerType==='touch' ? dx>Math.max(6,dy) : dx+dy>3)viewTransition=null;
+    }
+    if(e.pointerType==='touch')return;
     const rect = mount.getBoundingClientRect();
     pointer.set(((e.clientX - rect.left) / rect.width - .5) * 2, ((e.clientY - rect.top) / rect.height - .5) * 2);
   });
   mount.addEventListener('pointerleave', () => pointer.set(0, 0));
-  new IntersectionObserver(([e])=>{ inViewport=e.isIntersecting; }).observe(mount);
 
   const world = new THREE.Group();
   scene.add(world);
@@ -145,7 +154,7 @@ export async function init() {
     return mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 3, radius), material, parent, position);
   }
 
-  const cad = await parts();
+  await nextFrame();
   function createRobot() {
     const robot = new THREE.Group();
     const {boat}=assemble(cad);
@@ -453,6 +462,7 @@ export async function init() {
     volumeGeometry.attributes.color.needsUpdate = true;
   }
   updateTerrain();
+  await nextFrame();
 
   const moteCount = 1050;
   const motePositions = new Float32Array(moteCount * 3);
@@ -533,7 +543,7 @@ export async function init() {
 
   // Aquatic life is illustrative, independent of the simulated sensor field.
   const life = new THREE.Group();
-  world.add(life);
+  // This hierarchy supplies transforms to the instance buffers below.
   const fishBodyGeometry = new THREE.SphereGeometry(1, 14, 10);
   const eyeGeometry = new THREE.SphereGeometry(.035, 7, 5);
   const fishMaterials = [0x9cbfc5, 0x6da3b2, 0xa8cdd0].map(color => new THREE.MeshStandardMaterial({ color, metalness: .4, roughness: .32, emissive: 0x153e49, emissiveIntensity: .28 }));
@@ -577,6 +587,37 @@ export async function init() {
     shrimp.userData = { phase: rand() * Math.PI * 2, radius: 3.5 + rand() * 2.5, y: -4.3 - rand() * .6, abdomen };
     life.add(shrimp); shrimps.push(shrimp);
   }
+  // Keep the independent tail and abdomen motions, but submit matching parts
+  // together. Store the antennae and legs in one dynamic line buffer.
+  const schools=new Map(), segments=[];
+  life.traverse(item=>{
+    if(item.isMesh){
+      const key=item.geometry.id+'/'+item.material.id;
+      if(!schools.has(key))schools.set(key,[]);
+      schools.get(key).push(item);
+    }else if(item.isLine){
+      const attr=item.geometry.attributes.position;
+      for(let i=0;i<attr.count-1;i+=item.isLineSegments?2:1){
+        segments.push({item,attr,i});
+      }
+    }
+  });
+  const groups=[...schools.values()].map(items=>{
+    const first=items[0];
+    const mesh=new THREE.InstancedMesh(first.geometry,first.material,items.length);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled=false;
+    world.add(mesh);
+    return {items,mesh};
+  });
+  const lines=new THREE.BufferGeometry();
+  const coords=new THREE.BufferAttribute(new Float32Array(segments.length*6),3);
+  coords.setUsage(THREE.DynamicDrawUsage);
+  lines.setAttribute('position',coords);
+  const whiskers=new THREE.LineSegments(lines,shrimpLineMaterial);
+  whiskers.frustumCulled=false;
+  world.add(whiskers);
+  const point=new THREE.Vector3();
   function animateLife(t) {
     fishSchool.forEach(fish => {
       const d = fish.userData; const a = t * (d.school ? -.16 : .19) + d.phase;
@@ -588,6 +629,19 @@ export async function init() {
       d.tail.rotation.y = Math.sin(t*7+d.phase)*.45;
     });
     shrimps.forEach(shrimp => { const d=shrimp.userData; const a=t*.065+d.phase; shrimp.position.set(Math.cos(a)*d.radius,d.y+Math.sin(t*1.5+d.phase)*.08,Math.sin(a)*2.9); shrimp.rotation.y=Math.atan2(-Math.cos(a)*2.9,-Math.sin(a)*d.radius); d.abdomen.rotation.z=Math.sin(t*4+d.phase)*.07; });
+    life.updateMatrixWorld();
+    for(const {items,mesh} of groups){
+      for(let j=0;j<items.length;j++)mesh.setMatrixAt(j,items[j].matrixWorld);
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+    let k=0;
+    for(const {item,attr,i} of segments){
+      for(let j=i;j<=i+1;j++){
+        point.fromBufferAttribute(attr,j).applyMatrix4(item.matrixWorld);
+        coords.setXYZ(k++,point.x,point.y,point.z);
+      }
+    }
+    coords.needsUpdate=true;
   }
   const wakes = [];
   for (let i=0;i<3;i++) {
@@ -662,6 +716,7 @@ export async function init() {
     else viewTransition = { start: performance.now(), from: camera.position.clone(), fromTarget: controls.target.clone(), to: config.position.clone(), target: config.target.clone() };
   }
 
+  const fore=new THREE.Vector3(),aft=new THREE.Vector3(),origin=new THREE.Vector2();
   function sample(t) {
     const loopT = ((t % DURATION) + DURATION) % DURATION;
     const phase = (loopT / DURATION) * Math.PI * 2;
@@ -670,8 +725,8 @@ export async function init() {
 
     robot.position.set(tempV.x, SURFACE_Y + 0.34 + Math.sin(phase * 2) * 0.035, tempV.z);
     // The model's local bow faces +Z after its mounting rotation.
-    const fore=path.getPointAt((progress+.009)%1,new THREE.Vector3());
-    const aft=path.getPointAt((progress+.991)%1,new THREE.Vector3());
+    path.getPointAt((progress+.009)%1,fore);
+    path.getPointAt((progress+.991)%1,aft);
     robot.rotation.y = Math.atan2(fore.x-aft.x, fore.z-aft.z);
     robot.rotation.z = Math.sin(phase * 2) * 0.008;
 
@@ -744,7 +799,7 @@ export async function init() {
 
   function draw() {
     if (viewTransition) {
-      const progress = clamp((performance.now() - viewTransition.start) / 800, 0, 1);
+      const progress = clamp((performance.now() - viewTransition.start) / (width<700?500:800), 0, 1);
       const eased = progress * progress * (3 - 2 * progress);
       camera.position.lerpVectors(viewTransition.from, viewTransition.to, eased);
       controls.target.lerpVectors(viewTransition.fromTarget, viewTransition.target, eased);
@@ -754,7 +809,7 @@ export async function init() {
     const motionAllowed = !reducedMotion && !paused;
 
     if (motionAllowed && !userInteracting) smoothPointer.lerp(pointer, .025);
-    else smoothPointer.lerp(new THREE.Vector2(), .06);
+    else smoothPointer.lerp(origin, .06);
     cameraOffset.set(smoothPointer.x * .33, -smoothPointer.y * .2, 0);
     fitSurvey();
     camera.position.add(cameraOffset);
@@ -763,9 +818,16 @@ export async function init() {
     camera.position.sub(cameraOffset);
   }
 
-  renderer.setAnimationLoop(() => {
+  let running=false,disposed=false;
+  function playIfVisible(){
+    const active=!disposed&&inViewport&&!document.hidden&&(!shell.dataset.chapter||shell.dataset.chapter==='current');
+    if(active===running)return;
+    running=active;
+    clock.getDelta();
+    renderer.setAnimationLoop(active?animate:null);
+  }
+  function animate(){
     const dt = Math.min(clock.getDelta(), 0.1);
-    if (!inViewport || document.hidden || (shell.dataset.chapter && shell.dataset.chapter !== 'current')) return;
     if (!paused) {
       sweepT+=dt*.34;
       const d=Math.round(120*(1-Math.cos(sweepT)))/10;
@@ -777,17 +839,16 @@ export async function init() {
     draw();
     frameEMA = frameEMA * 0.94 + Math.min(dt * 1000, 100) * 0.06;
     frameCount++;
-    if (frameCount % 90 === 0 && frameEMA > 30 && qualityTier === 0) {
+    if (frameCount % 40 === 0 && frameEMA > 30 && qualityTier === 0) {
       qualityTier = 1;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
-      renderer.setSize(width, height);
-    } else if (frameCount % 90 === 0 && frameEMA > 38 && qualityTier === 1) {
+    } else if (frameCount % 40 === 0 && frameEMA > 38 && qualityTier === 1) {
       qualityTier = 2;
       renderer.shadowMap.enabled = false;
       key.castShadow = false;
       moteGeometry.setDrawRange(0, 650);
     }
-  });
+  }
 
   window.__seek = (t) => {
     const value = Number(t);
@@ -802,6 +863,7 @@ export async function init() {
 
   let mobileLayout = width < 760;
   const resizeObserver = new ResizeObserver(() => {
+    if(width===mount.clientWidth && height===mount.clientHeight)return;
     width = mount.clientWidth; height = mount.clientHeight;
     const nextMobileLayout = width < 760;
     if (nextMobileLayout !== mobileLayout) {
@@ -814,21 +876,33 @@ export async function init() {
     renderer.setSize(width, height);
   });
   resizeObserver.observe(mount);
+  const visibility=new IntersectionObserver(([e])=>{inViewport=e.isIntersecting;playIfVisible()});
+  function dispose(){
+    disposed=true;
+    renderer.setAnimationLoop(null);
+    listen.abort();
+    controls.dispose();
+    resizeObserver.disconnect();
+    visibility.disconnect();
+    renderer.dispose();
+  }
   renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
-    renderer.setAnimationLoop(null);
-    listen.abort()
-    controls.dispose()
-    resizeObserver.disconnect()
+    dispose();
     import('./profile.js').then(({profile})=>profile(shell))
   });
-  addEventListener('pagehide', () => { renderer.setAnimationLoop(null); controls.dispose(); resizeObserver.disconnect(); renderer.dispose(); });
-  addEventListener('pageshow', event => { if(event.persisted) location.reload(); });
+  addEventListener('pagehide',e=>{if(!e.persisted)dispose()},{signal:listen.signal});
 
   sample(simT);
   updateDepth(depth);
 
   setView(shell.dataset.view || 'overview',true);
+  await nextFrame();
+  if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera);
+  if(disposed)return;
   draw();
+  shell.addEventListener('chapterchange',playIfVisible,{signal:listen.signal});
+  document.addEventListener('visibilitychange',playIfVisible,{signal:listen.signal});
+  visibility.observe(mount);
   window.__SCENE_READY__ = true;
 }

@@ -6,7 +6,7 @@ export function scrollSteps(section, selector, render){
  const pin=section.querySelector('.ps-pin')
  const tabs=[...section.querySelectorAll(selector)]
  section.style.setProperty('--travel',tabs.length-.45)
- let active=-1, frame=0, top=0, step=1
+ let active=-1, frame=0, top=0, step=1, advance=.23
  function select(i){
   if(active===i)return
   active=i
@@ -18,12 +18,13 @@ export function scrollSteps(section, selector, render){
  function sync(){
   frame=0
   const distance=top-section.getBoundingClientRect().top
-  select(Math.max(0,Math.min(tabs.length-1,Math.floor(distance/step+.23))))
+  select(Math.max(0,Math.min(tabs.length-1,Math.floor(distance/step+advance))))
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  function measure(){
   const style=getComputedStyle(pin)
   top=parseFloat(style.top)
+  advance=parseFloat(style.getPropertyValue('--advance'))||.23
   step=Math.max(1,(section.offsetHeight-pin.offsetHeight)/(tabs.length-.45))
   schedule()
  }

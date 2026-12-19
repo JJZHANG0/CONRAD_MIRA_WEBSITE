@@ -31,7 +31,7 @@ function solutions(){
  <div class="ps-shore"><h2>${t('What do you need to monitor?','你的水域，需要关注什么？')}</h2>
  <div class="af-tabs">${bundles.map((b,i)=>`<button data-case="${i}"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="${b.icon}"/></svg>${b.name}</button>`).join('')}</div>
  <div class="ps-study">
- <div class="ps-stage"><div class="ps-art"></div><div class="ps-cruise" data-vessel></div></div>
+ <div class="ps-stage"><div class="ps-art"></div></div>
  <div class="af-answer">${bundles.map((b,i)=>`<div class="ps-case" inert aria-hidden="true">
    <h3>${b.title}</h3><p>${b.desc}</p>
    <div class="af-chips">${b.ids.map(id=>`<span data-code="${sensors[id].code}" style="--tone:${sensors[id].color}">${sensors[id].name}</span>`).join('')}</div>

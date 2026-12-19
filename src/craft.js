@@ -61,8 +61,10 @@ function impeller(hand){
 // Silkscreened cell edges, busbars and fingers share one mipmapped texture.
 function cells(){
   const canvas=document.createElement('canvas')
-  canvas.width=1536;canvas.height=1344
+  const scale=matchMedia('(max-width:799px), (pointer:coarse)').matches ? .5 : 1
+  canvas.width=1536*scale;canvas.height=1344*scale
   const ctx=canvas.getContext('2d')
+  ctx.scale(scale,scale)
   ctx.fillStyle='#17253a';ctx.fillRect(0,0,1536,1536)
   for(let i=0;i<8;i++)for(let j=0;j<7;j++){
     ctx.save();ctx.translate(i*192+3,j*192+3)
@@ -153,7 +155,7 @@ function build(cad){
   const glow=new T.MeshBasicMaterial({color:0x70e9ea,toneMapped:false})
   glow.name='Indicator'
   const textures=new T.TextureLoader()
-  const logo=textures.load('./pool-sentinel.png')
+  const logo=textures.load('./brand.webp')
   logo.colorSpace=T.SRGBColorSpace;logo.anisotropy=4
   logo.offset.set(.1,.125);logo.repeat.set(.795,.73)
   const ink=new T.MeshBasicMaterial({map:logo,transparent:true,toneMapped:false,depthWrite:false})

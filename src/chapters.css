@@ -322,3 +322,34 @@ html[lang=zh-CN] .footer-top p{letter-spacing:.025em;font-size:clamp(27px,2.45vw
  .ps-sequence.ps-depth .ps-pin{background:radial-gradient(ellipse at center,#232c45,transparent 75%)}
  .ps-sequence.rf-system .ps-pin{background:radial-gradient(ellipse at center,#212940,transparent 74%)}
 }
+
+/* The panels already overlap. Count that overlap once, so the first scene
+   and last map view don't each need an extra swipe on a phone. */
+@media screen and (max-width:799px) and (min-height:551px) and (prefers-reduced-motion:no-preference){
+ .ps-opening.ps-sequence{margin-bottom:calc(-.52 * var(--stage))}
+ .ps-sequence.has-tail:is(.rf-robot,.ts-tour){margin-bottom:calc(.05 * var(--step) - var(--stage))}
+ .ps-sequence.rf-robot{--step:clamp(250px,46svh,500px)}
+ .ps-sequence.ts-tour{--advance:.34}
+ .ps-closing.ps-sequence{--lead:0px}
+ .ps-closing.ps-sequence .ps-track:after{display:none}
+ .ps-sequence:is(.ps-solutions,.ps-depth,.ps-map){--step:clamp(250px,46svh,500px)}
+ .ps-map.ps-sequence{margin-bottom:calc(.45 * var(--step) - var(--stage))}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (max-width:799px),
+       screen and (prefers-reduced-motion:no-preference) and (pointer:coarse){
+ .ps-sequence.chapter-live .ps-panel{
+   transition:opacity .22s ease-out,transform .36s ease-out
+ }
+ .ps-sequence.chapter-live[data-chapter=next] .ps-panel{transform:translateY(16px)}
+ .ps-sequence.chapter-live[data-chapter=past] .ps-panel{transform:translateY(-16px)}
+ .ps-sequence.chapter-live[data-chapter=current] .ps-panel{
+   transition:opacity .42s ease-out .06s,transform .48s cubic-bezier(.2,.65,.24,1)
+ }
+ .ps-sequence.chapter-live[data-chapter=current] :is(.ps-shore>:last-child,.af-window,.af-lead>*:not(h1)){
+   transition:opacity .38s ease-out .10s
+ }
+ .ps-section-art{animation-duration:.36s}
+ .oxygen-field{transition-duration:.45s}
+ .ps-case,.ps-depth #ps-interpret>div,.rf-points{transition-duration:.26s,.32s,0s}
+ .ps-case[aria-hidden=true],.ps-depth #ps-interpret>div[aria-hidden=true],.rf-points[aria-hidden=true]{transition-delay:0s,0s,.26s}
+}

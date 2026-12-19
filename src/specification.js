@@ -2,7 +2,7 @@ import { t,language } from './catalog.js'
 import sheetStyle from './spec-sheet.css?inline'
 
 const boat='./robot-overview.webp'
-const logo='./pool-sentinel.png'
+const logo='./brand.webp'
 const icons={
  pack:'M4 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z M23 10v4M6 10v4m4-4v4m4-4v4',
  probes:'M7 2v5m10-5v5M4 7h6v8a3 3 0 0 1-6 0zM14 7h6v8a3 3 0 0 1-6 0zM7 18v4m10-4v4',

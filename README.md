@@ -47,7 +47,8 @@ npm run preview
 - `src/app.js`：页面内容与交互。`t(英文, 中文)` 为双语文本；页面模板按名称组织。
 - `src/styles.css`、`src/platform.css`、`src/customer.css`、`src/presentation.css` 用于全站、产品展示与选配页的自适应布局。
 - `src/scene.js`：机器人、水体、鱼虾群游、镜头与采样演示。
-- `public/pool-sentinel.png` 为透明底标志原图，`public/favicon.svg` 为标签页使用的简化图形。
+- `public/pool-sentinel.png` 保留标志原图。页面和 3D 贴图使用 `brand.webp`，标签页使用 `favicon.svg`。更新标志或 Three.js 环境光时，在 Vite 开发服务器打开 `/tools/bake-assets.html`，将两个导出文件保存到 `public/`。其中 `studio.png` 用红、绿通道保存单色环境光贴图的半精度数据，请保留无损格式。
+- 首页、产品与传感器页支持横向拖动旋转和纵向滑动翻页。首页水面使用独立时钟，根据旋转方向和速度在两侧浮体附近产生波纹。场景示意图沿航线移动俯视图，避免重复初始化 WebGL。3D 水质地图用实例化绘制鱼虾。
 - `src/typography.css` 为正文和控件加载本地 DM Sans 和 Noto Sans SC 可变字体。`public/fonts/` 包含两份 OFL 授权，中文字体仅保留页面所用字形，新增字符会自动使用系统字体。
 - `src/chapters.js` 和 `src/chapters.css` 负责首页和产品页的分屏淡入淡出与移动端布局。系统开启减少动态效果或屏幕高度不足时保留常规滚动。技术页配图由 `src/diagrams.js` 生成。
 - `src/survey.js` 统一场景、采样深度、产品视图、集成架构与地图视角的滚动和点选行为。地图可见时每 5 秒切换指标，手选后等待 40 秒再自动切换。
