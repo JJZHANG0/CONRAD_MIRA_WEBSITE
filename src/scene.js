@@ -151,7 +151,7 @@ export async function init() {
     const {boat}=assemble(cad);
     boat.scale.setScalar(.0104);
     boat.rotation.y=Math.PI;
-    boat.position.y=-.36;
+    boat.position.y=-.34/.86-.0104*20;
     robot.add(boat);
     const cable = mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 8), materials.metal, robot, [0, 0, 0]);
     cable.castShadow = false;

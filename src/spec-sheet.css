@@ -43,10 +43,10 @@
  .ps-sheet .sheet-hero{padding:1.3em 1em}
  .ps-sheet .sheet-hero h1{font-size:1.52em;max-width:62%}
  .ps-sheet .sheet-hero p{font-size:.97em;max-width:61%;text-wrap:balance}
- .ps-sheet .sheet-hero img{width:45%;right:-4%}
+ .ps-sheet .sheet-hero img{width:40%;right:0}
  .sheet-pack{display:grid;grid-template-columns:1fr auto;gap:.3em .6em}
  .sheet-pack span{grid-column:1;grid-row:2;margin:0}
- .sheet-pack strong{grid-area:1/2/3/3}
+ .sheet-pack strong{grid-area:1/2/3/3;font-size:clamp(13px,3.8vw,17px)}
  .ps-sheet dl>div,.sheet-options{grid-template-columns:1fr;gap:.6em}
  .sheet-options{gap:1.3em}
  .ps-sheet .sheet-options h3{margin-top:.45em}

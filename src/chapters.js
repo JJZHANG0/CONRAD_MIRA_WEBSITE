@@ -91,7 +91,7 @@ export function initChapters(){
  initSequence(header,reduce)
  const items=document.querySelectorAll([
    'main .af-hero', 'main .af-dock', 'main > .ps-scroll .ps-pin',
-   'main > .ps-intro', 'main > .survey-demo', 'main > .tech-systems',
+   'main > .ps-intro', 'main > .inquiry',
    'main > .ps-faq','main > .contact-layout', 'main > .rf-manifest',
    'main > .rf-people','main > .rf-partner','#ps-selection > fieldset'
  ].join(','))

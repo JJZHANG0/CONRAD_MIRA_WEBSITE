@@ -37,7 +37,7 @@
    background:radial-gradient(ellipse 55% 130% at 89% 36%,#70b0cc57,transparent)
  }
  .spec-art .spec-ripples{height:85%;width:83%;position:absolute;right:0;bottom:0;color:#90cce066;mask-image:linear-gradient(90deg,transparent,black)}
- .spec-art img{position:absolute;right:-2%;width:43%;height:105%;top:-5%;object-fit:contain;filter:drop-shadow(0 9px 6px #11193569)}
+ .spec-art img{position:absolute;right:1.1%;width:39%;height:105%;top:-5%;object-fit:contain;filter:drop-shadow(0 9px 6px #11193569)}
  .spec-panel h2{font-size:clamp(22px,5.9cqw,30px);line-height:1.2;letter-spacing:-.025em;font-weight:600;padding-top:24px}
  #ps-summary{margin:0 0 10px;line-height:1.36;font-size:clamp(16px,3.55cqw,18px)}
  #ps-summary dt,#ps-summary .spec-site dd,.spec-panel button{
@@ -111,7 +111,7 @@
  #ps-summary>div:not(.spec-site){gap:10px}
  #ps-summary dt{gap:7px}
  .spec-panel h2{font-size:21px}
- .spec-art img{width:40%}
+ .spec-art img{width:36%}
  .spec-probes li b{min-width:3.9em}
 }
 @container (max-width:323px){
@@ -120,7 +120,7 @@
  .spec-pack small{display:inline;margin-left:9px}
  .spec-panel .spec-actions button svg{display:none}
  .spec-panel h2{max-width:66%;font-size:20px}
- .spec-art img{width:45%;right:-5%}
+ .spec-art img{width:36%;right:0}
  .spec-ports{gap:3px}
  #ps-download{font-size:16px;padding-inline:8px}
 }

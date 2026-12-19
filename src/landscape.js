@@ -125,7 +125,7 @@ export function landscape(i){
  ${below}
  <path class="ps-path" d="${routes[i]}" stroke="#b6ffff" fill="none" stroke-width="2.4" stroke-dasharray="8 8"/>
  <g class="ps-waypoints"></g>
- <g class="ps-fallback"><rect x="-22" y="-19" width="44" height="38" rx="8" fill="white"/><rect x="-14" y="-14" width="28" height="28" rx="2" fill="#104562"/><path d="M15-7L27 0L15 7" fill="#64ffeb"/></g>
+ <g class="ps-fallback"><image href="./robot-plan.webp" x="-25" y="-29" width="50" height="58" transform="rotate(90)"/></g>
  </svg>`
 }
 export function route(stage){

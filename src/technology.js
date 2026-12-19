@@ -1,24 +1,25 @@
+import { scrollSteps } from './survey.js'
 import { t } from './catalog.js'
 import { diagrams } from './diagrams.js'
 
 const steps=[
- [t('Plan the route','规划巡检'),t('Choose where and when to sample, then set the depths for each stop.','沿进水口、投饵区和远岸布设航点，为每个点位安排采样时间和深度。')],
- [t('Compare depths','分层比对'),t('Compare each reading with nearby sites and earlier measurements from the same depth.','先看同一地点的表层和底层，再对照同一水层的邻近点位和历史读数。')],
- [t('Recheck the area','局部复测'),t('If a reading crosses your threshold, the boat samples nearby points and checks the layers above and below.','读数超出设定范围时，船会在周围加测几个点，再复测相邻水层，确认异常范围。')],
- [t('Review the finding','复核与处置'),t('See where the anomaly persisted. If aeration is connected, the operator reviews the result before starting it.','在地图上查看多次复测仍异常的区域。若已接入增氧机，由现场人员确认后启动。')]
+ [t('Plan the route','规划航线'),t('Set a route, choose sampling times and specify the depths to check at each stop.','沿入水口、岸边和开阔水面布设航点，设定各点的采样时间和深度。')],
+ [t('Compare depths','分层比对'),t('Compare surface and bottom readings, then check nearby sites and past readings at the same depth.','先看同一地点的表层和底层，再对照同一水层的邻近点位和历史读数。')],
+ [t('Recheck the area','局部复测'),t('When a reading falls outside your limits, the boat checks nearby points and adjacent depths.','读数超出设定范围时，船会在周围加测几个点，再复测相邻水层，确认异常范围。')],
+ [t('Review the results','复核与处置'),t('The map highlights locations with repeated anomalies. The operator reviews the readings before activating a connected aerator.','在地图上查看多次复测仍异常的区域。若已接入增氧机，由现场人员确认后启动。')]
 ]
 const systems=[
  [t('Hull & propulsion','船体与推进'),[
-   [t('Stable at the sampling point','在两侧浮体之间采样'),t('Twin hulls support the deck. The probe descends near the center of the boat to limit changes in sampling depth as the hull rocks.','两侧浮体共同支撑甲板。探头从靠近船体中心的位置下放，减小船体摇晃对采样深度的影响。')],
-   [t('Tight turns near the bank','靠近岸边，也能小范围掉头'),t('Two lowered mounts keep the thrusters submerged. Adjusting their thrust independently lets the boat turn in confined spaces.','两只下挂支架让推进器保持入水。左右推进器独立调节推力，便于在狭窄水域转向、靠近采样点。')]
+   [t('Sampling between the hulls','在两侧浮体之间采样'),t('Twin hulls support the deck. The probe descends near the center of the boat to limit changes in sampling depth as the hull rocks.','两侧浮体共同支撑甲板。探头从靠近船体中心的位置下放，减小船体摇晃对采样深度的影响。')],
+   [t('Tight turns near the bank','靠近岸边，也能小范围掉头'),t('Compact stern brackets keep the thrusters level with the bottom of the hulls. Adjusting their thrust independently lets the boat turn in confined spaces.','船尾双推进器与浮体底部齐平。左右推进器独立调节推力，便于在狭窄水域转向、靠近采样点。')]
  ]],
  [t('Navigation & control','定位与控制'),[
-   [t('GPS and IMU working together','GPS 与十轴 IMU 融合定位'),t('The shore station combines both signals with a Kalman filter. If GPS drops out, it estimates position for up to four seconds, then holds the last estimate until GPS returns.','上位机用卡尔曼滤波融合 GPS 与惯性数据。GPS 短时中断时，系统最多推算约 4 秒，随后保留最后的估算位置，直到定位恢复。')],
-   [t('Take over from shore','自主巡检，随时接管'),t('One controller coordinates propulsion, navigation and sampling. You can take the helm remotely, stop the boat or call it home.','船载主控协调推进、导航与采样。巡检途中可用遥控器接管、紧急停车或下达返航指令。')]
+   [t('GPS and 10-axis IMU fusion','GPS 与十轴 IMU 融合定位'),t('A Kalman filter combines GPS and inertial data. During a GPS outage, the shore station estimates position for up to four seconds, then holds the last estimate.','上位机用卡尔曼滤波融合 GPS 与惯性数据。GPS 短时中断时，系统最多推算约 4 秒，随后保留最后的估算位置，直到定位恢复。')],
+   [t('Take over from shore','自主巡检，随时接管'),t('One controller coordinates propulsion, navigation and sampling. From shore, you can take control, stop the boat or send it back to its launch point.','船载主控协调推进、导航与采样。巡检途中可用遥控器接管、紧急停车或下达返航指令。')]
  ]],
  [t('Power & probes','续航与扩展'),[
-   [t('Battery options for each route','根据航程搭配电池'),t('Choose 9,000, 12,000 or 16,000 mAh based on the route, probe load and time at each stop. The solar deck is designed to supplement daytime power. Runtime depends on field conditions.','按航程、探头功耗和驻留时间选择 9,000、12,000 或 16,000 mAh 电池。太阳能上盖可在日间辅助补能，续航以水上实测为准。')],
-   [t('Five dedicated probe ports','五个接口，搭配不同探头'),t('Navigation and control have their own connections. All five probe ports stay available for water monitoring, subject to power and protocol checks.','导航和控制使用独立接口，五个外接位都留给水质探头。每组搭配均需核对供电和通信协议。')]
+   [t('Battery options for each route','根据航程搭配电池'),t('Choose a 24 V pack with 12,000 or 16,000 mAh. The solar panel supplements daytime power. Runtime varies with speed, probe load and time at each stop.','按航程、探头功耗和驻留时间选择 24 V 标准版（12,000 mAh）或长续航版（16,000 mAh）电池。太阳能上盖可在日间辅助补能，实际续航随航速和作业负载变化。')],
+   [t('Five dedicated probe ports','五个接口，搭配不同探头'),t('Five ports are reserved for water quality probes. We check power and communication requirements for each combination.','导航和控制使用独立接口，五个外接位都留给水质探头。每组搭配均需核对供电和通信协议。')]
  ]]
 ]
 
@@ -34,11 +35,8 @@ const topo=`<use href="#pond" fill="url(#ts-water)" stroke="#7fc3db" stroke-widt
 const route=`<path id="ts-track" d="${lane}" stroke="#e1f6ef" stroke-width="3" stroke-dasharray="8 7"/>${stations.map(([x,y])=>at(x,y,marker)).join('')}`
 const boat=`<g class="ts-vessel" transform="translate(336 250) rotate(164)">
  <path d="M-16 -13L-57 -26L-33 0L-58 22L-15 13" fill="url(#ts-wake)"/>
- <g fill="#fffceb" stroke="#c3e8ef" stroke-width="2">
- <rect x="-24" y="-20" width="48" height="12" rx="6"/><rect x="-24" y="8" width="48" height="12" rx="6"/></g>
- <rect x="-21" y="-14" width="42" height="28" rx="4" stroke="#a0cfdf" stroke-width="3" fill="#152f53"/>
- <path d="M-10-13v26M0-13v26M10-13v26M-20 0h40" stroke="#6ca0bb" stroke-width="1"/>
- <circle cx="15" r="4" fill="#fffefa"/><path d="M30 -6L36 0L30 6" stroke="#fff" stroke-width="3"/>
+ <image href="./robot-plan.webp" x="-26" y="-29" width="52" height="58" transform="rotate(90)"/>
+ <path d="M33 -6L39 0L33 6" stroke="#fff" stroke-width="3"/>
 </g>`
 function surveyGraphic(){
  return `<svg class="ts-chart" viewBox="0 0 640 448" fill="none" aria-hidden="true">
@@ -74,19 +72,20 @@ function surveyGraphic(){
 }
 
 export function technologyTour(){
- return `<section class="survey-demo" data-step="0">
- <h2>${t('How the boat checks an unusual reading','遇到异常，自动安排复测')}</h2>
+ return `<section class="ps-scroll ts-tour" id="survey-process"><div class="ps-pin"><div class="survey-demo" data-step="0">
+ <header><h1>${t('Automated surveys','智能巡检')}</h1>
+ <h2>${t('How does Pool Sentinel verify unusual readings?','发现水质异常，如何复核？')}</h2></header>
  <div class="ts-controls">${steps.map(([title,copy],i)=>`<div class="ts-row">
  <h3><button data-check="${i}" aria-controls="ts-detail-${i}" aria-expanded="${i===0}"><span>0${i+1}</span>${title}
  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 3 7 7-7 7"/></svg></button></h3>
  <div id="ts-detail-${i}" aria-hidden="${i!==0}"><p>${copy}</p></div></div>`).join('')}</div>
- ${surveyGraphic()}</section>
- <section class="tech-systems">
+ ${surveyGraphic()}</div></div></section>
+ <section class="tech-systems ps-scroll"><div class="ps-pin">
  <div class="tech-choices" role="tablist" aria-label="${t('Onboard systems','船载系统')}">${systems.map(([label],i)=>`<button type="button" id="ts-tab-${i}" role="tab" aria-selected="${!i}" aria-controls="ts-panel-${i}" tabindex="${i?-1:0}">${label}</button>`).join('')}</div>
  <div class="tech-stack">${systems.map(([,items],i)=>`<section class="tech-pair" role="tabpanel" aria-labelledby="ts-tab-${i}" id="ts-panel-${i}" aria-hidden="${i!==0}">
    <div class="tech-figure" aria-hidden="true">${diagrams[i]}</div>
    <div class="tech-notes">${items.map(([title,desc])=>`<article><h2>${title}</h2><p>${desc}</p></article>`).join('')}</div>
- </section>`).join('')}</div></section>`
+ </section>`).join('')}</div></div></section>`
 }
 
 export function initTechnology(){
@@ -126,13 +125,13 @@ export function initTechnology(){
    })
    if(vertical){demo.dataset.step=index;play()}
   }
+  scrollSteps(document.querySelector(vertical?'.ts-tour':'.tech-systems'),selector,select)
   buttons.forEach((b,i)=>{
-   b.onclick=()=>select(i)
    b.onkeydown=e=>{
     const keys={Home:0,End:buttons.length-1,[vertical?'ArrowDown':'ArrowRight']:(i+1)%buttons.length,[vertical?'ArrowUp':'ArrowLeft']:(i+buttons.length-1)%buttons.length}
     if(!Object.hasOwn(keys,e.key))return
     e.preventDefault()
-    select(keys[e.key])
+    buttons[keys[e.key]].click()
     buttons[keys[e.key]].focus({preventScroll:true})
     buttons[keys[e.key]].scrollIntoView({block:'nearest',behavior:'instant'})
    }

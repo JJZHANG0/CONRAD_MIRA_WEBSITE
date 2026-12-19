@@ -6,10 +6,10 @@ const ticks=Array.from({length:72},(_,i)=>`<path transform="rotate(${5*i} 300 20
 const propulsion=`<div class="tech-hull">
  <svg viewBox="0 0 600 410" fill="none">
   <g stroke="#70b0cc" stroke-width="1.6" opacity=".6">
-   ${Array.from({length:12},(_,i)=>`<path d="M0 ${260+i*10}q75 ${-26+i} 150 0t150 0t150 0t150 0"/>`).join('')}
+   ${Array.from({length:12},(_,i)=>`<path d="M0 ${232+i*11}q75 ${-26+i} 150 0t150 0t150 0t150 0"/>`).join('')}
   </g>
-  <path d="M0 237H600" stroke="#cfefef" stroke-dasharray="5 6"/>
-  <path d="M196 320v60m-12-12 12 12 12-12m196 12v-60m-12 12 12-12 12 12" stroke="#e9e3ce" stroke-width="3"/>
+  <path d="M0 218H600" stroke="#cfefef" stroke-dasharray="5 6"/>
+  <path d="M250 311v68m-12-12 12 12 12-12M350 379v-68m-12 12 12-12 12 12" stroke="#e9e3ce" stroke-width="3"/>
  </svg>
  <img loading="lazy" src="./robot-stern.webp" alt="">
 </div>`

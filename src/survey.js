@@ -10,7 +10,9 @@ export function scrollSteps(section, selector, render){
  function select(i){
   if(active===i)return
   active=i
-  tabs.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  tabs.forEach((button,j)=>{
+   if(button.getAttribute('role')!=='tab'&&!button.hasAttribute('aria-expanded'))button.setAttribute('aria-pressed',i===j)
+  })
   render(i)
  }
  function sync(){

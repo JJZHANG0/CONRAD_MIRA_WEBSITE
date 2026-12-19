@@ -72,9 +72,9 @@ export function team(){
    </figure>`).join('')}</div>
   </section>
   <section class="rf-partner">
-    <div><h2>${t('Plan a field trial with ReForm','与 ReForm 开展现场试点')}</h2>
-    <p>${t('Tell us where you work and what you need to measure. Together we can define a survey route, select probes and agree on how to check the results.','从水域情况和监测指标出发，我们可以一起确定巡检航线、探头组合和结果验证方法。')}</p></div>
-    <a class="button af-primary" href="${url('contact')}">${t('Plan a trial','准备试点需求')} <span aria-hidden="true">↗</span></a>
+    <div><h2>${t('Talk to the ReForm team','与 ReForm 团队交流')}</h2>
+    <p>${t('Tell us about your site and the readings you need. We can help you plan routes, choose probes and connect existing equipment.','告诉我们水域特点和监测目标，团队可以协助规划航线、搭配探头和对接现有设备。')}</p></div>
+    <a class="button af-primary" href="${url('contact')}">${t('Contact us','联系我们')} <span aria-hidden="true">↗</span></a>
   </section>
  </main>`
 }

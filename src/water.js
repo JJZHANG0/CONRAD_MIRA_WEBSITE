@@ -9,12 +9,20 @@ export function water(scene){
   noise.wrapS=noise.wrapT=T.RepeatWrapping
   noise.magFilter=noise.minFilter=T.LinearFilter
   noise.needsUpdate=true
-  const uniforms={n:{value:noise},clock:{value:0},center:{value:new T.Vector2()},span:{value:new T.Vector2()}}
+  const uniforms={yaw:{value:0},n:{value:noise},clock:{value:0},center:{value:new T.Vector2()},span:{value:new T.Vector2()}}
   const mat=new T.ShaderMaterial({
-    depthTest:false,depthWrite:false,uniforms,
-    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    transparent:true,depthWrite:false,uniforms,
+    vertexShader:`
+      varying vec2 v,worldXZ;
+      void main(){
+        vec4 world=modelMatrix*vec4(position,1.);
+        worldXZ=world.xz;
+        gl_Position=projectionMatrix*viewMatrix*world;
+        v=gl_Position.xy*.5+.5;
+      }`,
     fragmentShader:`
-      varying vec2 v;
+      varying vec2 v,worldXZ;
+      uniform float yaw;
       uniform vec2 center,span;
       uniform sampler2D n;
       uniform float clock;
@@ -52,15 +60,32 @@ export function water(scene){
         float arc=smoothstep(.83,.99,cos(3.*a+clock*.32));
         color+=vec3(.34,.7,.81)*(.42*exp(-ring*300.)+.4*exp(-ring2*350.)*(.32+.62*step(.6,sin(130.*a)))+.65*exp(-scan*65.)*(1.-pulse)+.68*arc*exp(-ring*170.));
         color+=vec3(.22,.37,.47)*exp(-ring*32.)*.42;
-        gl_FragColor=vec4(color,1.);
+        // Signed distance to the two hulls, measured on the water plane.
+        // Rotation is shared with the draggable model, so the waterline
+        // and short reflected streaks stay attached while the boat turns.
+        float c=cos(yaw),s=sin(yaw);
+        vec2 boat=mat2(c,s,-s,c)*worldXZ;
+        vec2 hull=abs(boat);
+        float bank=length(vec2(hull.x-128.,max(hull.y-161.,0.)))-40.;
+        float ripple=wave(worldXZ*vec2(.08,.16)+clock*.05,t)-1.08;
+        float edge=bank+3.*ripple;
+        float reflection=exp(-abs(edge-8.+ripple*14.)*.063);
+        float contact=exp(-abs(edge)*.29);
+        float ringlet=cos(edge*.43-2.4*clock+4.*ripple);
+        color*=1.-.48*exp(-abs(edge)*.077);
+        color+=vec3(.18,.32,.36)*reflection*(.68+.44*ringlet+.65*ripple);
+        color+=vec3(.39,.67,.73)*contact*smoothstep(-.36,.38,ripple+.12);
+        gl_FragColor=vec4(color,.96-.14*smoothstep(-22.,-2.,edge)*(1.-smoothstep(0.,7.,edge)));
       }`
   })
-  const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat)
+  const quad=new T.Mesh(new T.PlaneGeometry(9800,9800),mat)
+  quad.rotation.x=-Math.PI/2
+  quad.position.y=20
   quad.frustumCulled=false
-  quad.renderOrder=-100
+  quad.renderOrder=2
   scene.add(quad)
   return {
     resize(w,h,x,y,s){uniforms.center.value.set(x,y);uniforms.span.value.set(w/(s*540),h/(s*540))},
-    update(t){uniforms.clock.value=t}
+    update(t,yaw){uniforms.clock.value=t;uniforms.yaw.value=yaw}
   }
 }

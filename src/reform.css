@@ -241,7 +241,7 @@
  .rf-roster figure:hover .rf-frame>*{transform:none}
 }
 /* Keep battery names and capacities together at every breakpoint. */
-.ps-config .rf-packs .ps-choices:has(label:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.ps-config .rf-packs .ps-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ps-config .rf-packs label{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:8px 11px;height:100%}
 .ps-config .rf-packs label small{grid-column:2;font-variant-numeric:tabular-nums;color:var(--ps-copy);font-size:16px;line-height:1.35}
 .ps-config .rf-packs label span{font-weight:550}
@@ -250,7 +250,7 @@
  .ps-config .rf-packs label small{grid-column:1/-1}
 }
 @media(max-width:690px){
- .ps-config .rf-packs .ps-choices:has(label:nth-child(3):last-child){grid-template-columns:1fr}
+ .ps-config .rf-packs .ps-choices{grid-template-columns:1fr}
  .ps-config .rf-packs label{grid-template-columns:auto minmax(0,1fr) auto;padding:13px 14px;gap:10px}
  .ps-config .rf-packs label small{grid-column:3;white-space:nowrap;font-size:16px}
 }

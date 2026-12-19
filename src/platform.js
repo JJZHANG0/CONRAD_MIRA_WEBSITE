@@ -13,10 +13,10 @@ function hero(){
    <div class="ocean" role="img" aria-label="${t('Pool Sentinel twin-hull survey robot','Pool Sentinel 双体巡测机器人')}" data-vessel></div>
    <div class="af-lead">${label('POOL SENTINEL  /  MODULAR SURVEY ROBOT','POOL SENTINEL  /  模块化水质巡测机器人')}
     <h1>${t('One boat. <br><span>A clearer view <br>at every depth.</span>','一艘船，<br><span>读懂一片水。</span>')}</h1>
-    <p>${t('Pool Sentinel samples at different depths along a planned route and maps where to check again.','从水面到池底，按计划巡测，沿途分层采样。<br>将异常标在地图上，让下一次复测更有方向。')}</p>
-    <div class="af-links"><a class="button af-primary" href="#solutions">${t('See solutions','选择场景方案')}${arrow}</a><a class="af-more" href="#sensors">${t('Compare probes','选择探头')}${arrow}</a></div>
+    <p>${t('Pool Sentinel measures water quality at multiple depths along a planned route and flags locations that need a closer look.','从水面到池底，按计划巡测，沿途分层采样。<br>将异常标在地图上，让下一次复测更有方向。')}</p>
+    <div class="af-links"><a class="button af-primary" href="#solutions">${t('Explore applications','选择场景方案')}${arrow}</a><a class="af-more" href="#sensors">${t('Choose probes','选择探头')}${arrow}</a></div>
    </div>
-   <div class="af-hero-foot"><a href="#solutions"><span>↓</span> ${t('EXPLORE MORE','下滑探索更多')}</a><div>${t('Drag to rotate','拖动旋转')}<button data-reset aria-label="${t('Reset angle','重置角度')}">↺</button></div></div>
+   <div class="af-hero-foot"><a class="explore-cue" href="#solutions"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="21" opacity=".38"/><path d="M3 24a21 21 0 0 1 42 0" stroke-width="1.7"/><g stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13v20m-8-8 8 8 8-8"/></g></svg>${t('EXPLORE MORE','下滑探索更多')}</a><div>${t('Drag to rotate','拖动旋转')}<button data-reset aria-label="${t('Reset view','重置角度')}">↺</button></div></div>
   </section>`
 }
 export function home(){
@@ -42,11 +42,11 @@ export function dock(page=false){
  const h=page?'h1':'h2'
  return `<section class="af-dock af-zone ${page?'af-deck-page':''}"${page?' id="sensors"':''}>
  <div class="af-options">
- <${h}>${t('Choose what to measure','选择你关心的水质指标')}</${h}>
+ <${h}>${t('Choose what to monitor','选择你关心的水质指标')}</${h}>
  <p>${t('Start with a sensor package or choose up to five probes. Navigation and control have their own connections.','定位和控制之外，船体另留五个探头接口。可以选用整套方案，也可以按需增减探头。')}</p>
  <div class="ps-presets">${bundles.map((b,i)=>`<button data-preset="${i}">${b.name}</button>`).join('')}</div>
  <div class="af-catalog">${sensors.map((s,i)=>`<button style="--tone:${s.color}" data-pick="${i}"><span>${s.name}</span><b></b></button>`).join('')}</div>
- <div class="af-links"><a class="button af-primary" id="ps-build">${t('Configure','定制整机')}${arrow}</a><button class="af-more" id="af-restore">${t('Reset selection','恢复推荐')}</button></div>
+ <div class="af-links"><a class="button af-primary" id="ps-build">${t('Customize your boat','定制整机')}${arrow}</a><button class="af-more" id="af-restore">${t('Restore preset','恢复推荐')}</button></div>
  <p class="af-note" id="af-note" role="status"></p>
  </div>
  <div class="af-window">
@@ -77,8 +77,8 @@ function mountScroll(){
 }
 
 const samples=[
- [0.3,[7.3,7.0,7.2],t('Near the surface','表层水体'),t('The three sites differ by just 0.3 mg/L. Compare them deeper down.','三个点的读数相差不超过 0.3 mg/L。换到下一层，看看同样的位置是否依然接近。')],
- [0.9,[6.9,5.8,6.7],t('Midwater','中层水体'),t('At B, oxygen is 1.2 mg/L below the surface reading. Check the pond floor next.','B 点较表层下降了 1.2 mg/L，降幅大于两侧。继续下探，确认差异是否扩大。')],
+ [0.3,[7.3,7.0,7.2],t('Near the surface','表层水体'),t('The three readings are within 0.3 mg/L of each other. What changes with depth?','三个点的读数相差不超过 0.3 mg/L。换到下一层，看看同样的位置是否依然接近。')],
+ [0.9,[6.9,5.8,6.7],t('Midwater','中层水体'),t('At B, dissolved oxygen has dropped by 1.2 mg/L. The gap widens near the bottom.','B 点较表层下降了 1.2 mg/L，降幅大于两侧。继续下探，确认差异是否扩大。')],
  [1.5,[6.6,4.3,6.1],t('Near the bottom','近底层水体'),t('Oxygen at B is 2.7 mg/L lower than at the surface. Recheck B and nearby sites before deciding where to aerate.','B 点比表层低 2.7 mg/L。优先复测 B 点及周边区域，再结合现场情况安排增氧。')]
 ]
 export function report(){
@@ -114,7 +114,7 @@ function surveyMap(){
  const values=samples[0][1]
  const sites=[[156,140],[389,245],[197,310]].map(([x,y],j)=>[x,y,values[j].toFixed(1)])
  return `<div class="af-report">
-   <div class="af-chart-title"><strong>${t('Oxygen in a shrimp pond (example)','虾塘溶解氧示例数据分布')}</strong></div>
+   <div class="af-chart-title"><strong>${t('Dissolved oxygen in a shrimp pond (example)','虾塘溶解氧示例数据分布')}</strong></div>
    <svg viewBox="27 32 502 345" role="img" aria-label="${t('Illustrative pond map with three sampling sites','三个采样点的虾塘溶解氧分布示意图')}">
     <defs>
      <clipPath id="outline"><path d="M57 92Q68 44 166 54L436 45Q498 42 509 108L482 313Q478 356 395 352L110 363Q43 356 45 291Z"/></clipPath>

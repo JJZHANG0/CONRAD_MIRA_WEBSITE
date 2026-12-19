@@ -18,7 +18,7 @@ h1,h2,.af-progress h3{color:var(--sand)}
 .site-header .button:hover{background:#394769}
 .site-header :focus-visible,.site-footer :focus-visible,.language-dialog :focus-visible{outline-color:#295374;outline-offset:2px}
 .language-toggle,.menu-toggle{height:44px;min-width:40px;justify-content:center}
-.site-header .menu-toggle{padding:8px;width:40px;margin-right:-8px}
+.site-header .menu-toggle{padding:8px;width:40px;margin-right:0}
 .menu-toggle span{background:var(--indigo);margin:6px auto;width:22px;height:2px}
 .menu-toggle[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}
 .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
@@ -318,6 +318,8 @@ h1,h2,.af-progress h3{color:var(--sand)}
  .ps-scroll .ps-shore .af-tabs{margin-block:4px 8px;grid-template-columns:repeat(4,minmax(0,1fr))}
  .ps-scroll .ps-shore .ps-views{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ps-scroll .ps-shore .af-tabs button,.ps-samples>span{padding:3px 0;font-size:14px;min-height:39px}
+ .ps-depth .ps-samples>span{display:flex;align-items:center}
+ .ps-depth .af-chart-title strong{line-height:1.22;text-wrap:balance}
  .ps-scroll .ps-shore .af-tabs button svg{display:none}
  .ps-study,.ps-comparison,.ps-chart{display:grid;grid-template-columns:42% 54%;align-items:center;gap:4%}
  .ps-stage{max-width:calc((100svh - 146px) * 1.536);max-height:none}
@@ -326,7 +328,7 @@ h1,h2,.af-progress h3{color:var(--sand)}
  .ps-study .af-chips{margin:3px 0;gap:6px;min-height:0}
  .ps-study .af-chips span{padding:2px 0;min-height:0;border:0;font-size:13px;gap:4px}
  .ps-study .af-answer .af-more{font-size:15px;min-height:33px;margin:0}
- .ps-depth .af-report svg{max-height:calc(100svh - 209px);margin-block:4px}
+ .ps-depth .af-report svg{max-height:calc(100svh - 213px);margin-block:4px}
  .ps-depth .af-chart-title strong,.ps-depth .af-scale{font-size:14px}
  .ps-depth .ps-profile{font-size:14px;margin-top:6px;padding:5px 0 0;border-bottom:none}
  .ps-depth .ps-profile>div{margin-top:4px}
@@ -412,4 +414,47 @@ h1,h2,.af-progress h3{color:var(--sand)}
    radial-gradient(ellipse 49% 14% at 50% 67%,transparent 82%,#70b0cc70 83%,transparent 84%),
    var(--night)
  }
+}
+
+/* Shared controls and the homepage scroll cue */
+.site-header .build-boat b{font-weight:inherit;white-space:nowrap}
+.site-header .build-boat b+b{display:none}
+.site-footer .footer-bottom a{color:var(--indigo);display:inline-flex;gap:8px;align-items:center;font-size:16px;font-weight:550}
+.site-footer .footer-bottom a:hover{text-decoration:underline;text-underline-offset:5px}
+.af-hero .af-hero-foot a.explore-cue{
+ font-family:var(--reading-font);font-size:clamp(18px,1.32vw,23px);font-weight:570;
+ gap:14px;letter-spacing:.065em;color:var(--sand);line-height:1.25;min-height:48px
+}
+.explore-cue svg{color:#92d3ee;width:46px;height:46px;flex:none;transition:color .3s}
+.explore-cue:hover svg{color:var(--sand)}
+.explore-cue svg g{animation:cue-drop 2.5s ease-in-out infinite}
+@keyframes cue-drop{0%,100%{transform:translateY(-2px)}48%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.explore-cue svg g{animation:none}}
+@media(min-width:1091px) and (max-width:1240px){
+ .site-header .desktop-nav{gap:18px}
+ .site-header .desktop-nav a{font-size:17px}
+ .site-header .button.build-boat{font-size:16px;gap:8px}
+}
+@media(max-width:799px){
+ .af-hero .af-hero-foot a.explore-cue{font-size:17px;gap:10px;letter-spacing:.04em}
+ .explore-cue svg{width:39px;height:39px}
+ .site-footer .footer-bottom a{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:560px){
+ .site-header .build-boat b:first-child{display:none}
+ .site-header .build-boat b+b{display:inline}
+ .site-header .header-actions .button.build-boat{padding-inline:12px}
+ html[lang=en] .af-options .af-links{flex-wrap:wrap;gap:10px 14px}
+ html[lang=en] .ps-page .ps-cta{gap:16px}
+}
+@media(max-width:409px){
+ html[lang=en] .af-hero .af-hero-foot div{font-size:0}
+ html[lang=en] .af-hero .af-links{gap:12px}
+ html[lang=en] .af-hero .af-links .button,html[lang=en] .af-hero .af-links .af-more{font-size:15px;gap:6px}
+ html[lang=en] .af-hero .af-links .button{padding-inline:13px}
+}
+@media(max-width:374px){
+ .site-header .ps-logo{width:106px}
+ .site-header .header-actions .button.build-boat{padding-inline:9px}
+ html[lang=en] .af-hero .af-links .button,html[lang=en] .af-hero .af-links .af-more{font-size:14px}
 }

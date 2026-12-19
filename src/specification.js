@@ -21,7 +21,7 @@ const disclaimer=t('Before you order, we’ll confirm runtime, equipment compati
 const docTitle=t('Equipment specification','整机配置单')
 const date=()=>new Intl.DateTimeFormat(language==='zh'?'zh-CN':'en-GB',{dateStyle:'long'}).format(new Date())
 
-export const probeLabel=s=>s.code==='pH'?t('Acidity or basicity','酸碱度'):s.name
+export const probeLabel=s=>s.code==='pH'?t('Acid–base balance','酸碱度'):s.name
 
 export function specification(){
  return `<aside id="specification" tabindex="-1" class="spec-panel" aria-labelledby="spec-title">
@@ -40,7 +40,7 @@ export function specification(){
 export function renderSpec({site,battery,probes,air,mode,fields,notes}){
  const summary=document.getElementById('ps-summary')
  const count=probes.length
- const capacity=battery.note.replace(' ','&nbsp;')
+ const capacity=battery.note.replaceAll(' ','&nbsp;')
  const row=(key,label,value)=>`<div class="spec-${key}"><dt>${icon(key)}${label}</dt><dd>${value}</dd></div>`
  const ports=`<span class="spec-ports"><span>${count} / 5</span>${Array.from({length:5},(_,i)=>`<i${i<count?' style="--fill:'+probes[i].color+'"':''}></i>`).join('')}</span>`
  const list=probes.map(s=>`<li><b style="color:${s.color}">${s.code}</b>${probeLabel(s)}</li>`).join('')

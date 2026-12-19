@@ -91,3 +91,111 @@ html[lang=zh-CN] .survey-demo h2{font-family:var(--reading-font);font-weight:550
  .tech-ping{animation:none}
  .survey-demo *,.tech-systems *,.tech-choices button:after{transition:none!important}
 }
+
+/* The three systems share a single native scroll track, just like the robot tour. */
+.tech-systems.ps-scroll{--step:clamp(245px,44svh,510px)}
+.tech-systems .ps-pin{align-content:center;grid-template-columns:100%;padding-block:12px}
+.tech-systems .tech-figure{width:100%;max-width:76svh;justify-self:center}
+@media(min-width:800px) and (max-height:700px){
+ .tech-stack{padding-block:18px}
+ .tech-choices button{padding-block:12px;min-height:54px}
+ .tech-notes h2{font-size:22px}
+ .tech-notes p{font-size:16px;line-height:1.55}
+}
+@media(max-width:799px){
+ .tech-systems .tech-figure{max-width:min(400px,41svh)}
+ .tech-stack{padding-block:16px}
+ .tech-pair{gap:16px}
+ .tech-notes article+article{margin-top:16px}
+}
+@media(max-width:799px) and (max-height:750px){
+ .tech-systems .tech-figure{max-width:32svh}
+ .tech-choices button{padding-block:6px;min-height:48px}
+ .tech-stack{padding-block:10px}
+ .tech-pair{gap:12px}
+ .tech-notes h2{font-size:19px;margin-bottom:5px}
+ .tech-notes p{font-size:15px;line-height:1.45}
+ .tech-notes article+article{margin-top:11px}
+}
+@media(max-height:550px) and (min-width:550px){
+ .tech-pair{grid-template-columns:34% 1fr;grid-template-rows:1fr;align-items:center;gap:3%}
+ .tech-systems .tech-figure{max-width:60svh}
+ .tech-systems .ps-pin{padding-block:4px}
+ .tech-choices button{min-height:38px;padding-block:4px;font-size:15px}
+ .tech-notes h2{font-size:17px;margin-bottom:2px}
+ .tech-notes article+article{margin-top:7px}
+ .tech-stack{padding-block:7px}
+ .tech-notes p{font-size:14px;line-height:1.35}
+}
+
+@media(max-width:350px) and (max-height:610px){
+ .tech-systems .tech-figure{max-width:24svh}
+ .tech-systems .ps-pin{padding-block:5px}
+}
+@media(min-width:550px) and (max-height:350px){
+ .tech-pair{grid-template-columns:28% 1fr}
+ .tech-notes p{line-height:1.26}
+ .tech-stack{padding-block:3px}
+}
+
+/* Keep the survey question, all four steps and the changing diagram in view. */
+.rf-tech-nav a{font-size:clamp(20px,1.53vw,27px);font-weight:540;min-height:68px}
+.rf-tech-nav a[aria-current]{font-weight:640}
+.rf-tech-nav a[aria-current]:after{height:3px}
+.rf-tech .rf-tech-nav{margin-bottom:0}
+.ts-tour.ps-scroll{--step:clamp(240px,42svh,495px)}
+.ts-tour .ps-pin{grid-template-columns:100%;padding-block:16px 48px}
+.ts-tour .survey-demo{padding:0}
+.survey-demo header h1{font-family:var(--reading-font);font-size:clamp(18px,1.36vw,26px);line-height:1.35;font-weight:560;color:#92cfe9;letter-spacing:.03em;margin-bottom:13px}
+.survey-demo header h2{font-size:clamp(29px,2.8vw,52px);line-height:1.2;letter-spacing:-.02em;font-weight:560}
+.ts-chart{max-width:91svh;justify-self:center}
+.ts-row>div[aria-hidden=true] p{visibility:hidden;transition:visibility 0s .32s}
+@media(min-width:800px) and (max-height:700px){
+ .ts-tour .ps-pin{padding-block:9px 24px}
+ .survey-demo header h1{margin-bottom:8px}
+ .survey-demo header h2{font-size:27px;margin-bottom:14px}
+ .ts-row button{padding-block:12px;font-size:18px}
+ .ts-row p{line-height:1.5;font-size:16px}
+}
+@media(max-width:799px){
+ .rf-tech-nav a{font-size:clamp(17px,3.7vw,22px);min-height:58px;line-height:1.25}
+ .ts-tour .ps-pin{padding-block:8px 26px}
+ .ts-chart{max-width:min(440px,45svh)}
+ .survey-demo header h1{font-size:17px;margin-bottom:7px}
+ .survey-demo header h2{font-size:clamp(23px,5.9vw,32px);margin:0}
+}
+@media(max-width:520px){
+ .rf-tech-nav{gap:9px}
+ html[lang=en] .rf-tech-nav a{font-size:clamp(16px,4.26vw,19px)}
+ html[lang=en] .rf-tech-nav a:last-child{max-width:7.1em;text-wrap:balance;text-align:center}
+}
+@media(max-width:360px){
+ .rf-tech-nav a{font-size:16px}
+ .rf-tech-nav{gap:6px}
+}
+@media(max-height:750px) and (max-width:799px){
+ .ts-tour .ps-pin{padding-block:6px 12px}
+ .ts-chart{max-width:38svh}
+ .ts-row button{padding-block:8px;min-height:43px;font-size:17px}
+ .ts-row p{line-height:1.48;font-size:15px}
+ .survey-demo{gap:8px}
+ .survey-demo header h1{font-size:16px;margin-bottom:5px}
+ .survey-demo header h2{font-size:22px}
+}
+@media(max-width:549px) and (max-height:630px){
+ .ts-chart{max-width:29svh}
+ .ts-row button{min-height:39px}
+ .ts-row p:after{height:.55em}
+ .survey-demo header h2{font-size:20px}
+ .ts-row p{padding-inline:30px 2px}
+}
+@media(max-height:550px) and (min-width:550px){
+ .ts-tour .ps-pin{padding-block:3px}
+ .ts-tour .survey-demo{grid-template-columns:55% 1fr;gap:0 2%}
+ .ts-chart{grid-area:1/2/3/3;max-width:66svh}
+ .survey-demo header h1{margin-bottom:3px;font-size:14px}
+ .survey-demo header h2{font-size:18px;margin-bottom:5px}
+ .ts-row button{min-height:32px;padding:4px 0;font-size:16px}
+ .ts-row p{padding-inline:22px 0;font-size:14px;line-height:1.33}
+ .ts-row p:after{height:4px}
+}
