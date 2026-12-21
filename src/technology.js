@@ -5,20 +5,20 @@ import { diagrams } from './diagrams.js'
 const steps=[
  [t('Plan the route','规划航线'),t('Set a route, choose sampling times and specify the depths to check at each stop.','沿入水口、岸边和开阔水面布设航点，设定各点的采样时间和深度。')],
  [t('Compare depths','分层比对'),t('Compare surface and bottom readings, then check nearby sites and past readings at the same depth.','先看同一地点的表层和底层，再对照同一水层的邻近点位和历史读数。')],
- [t('Recheck the area','局部复测'),t('When a reading falls outside your limits, the boat checks nearby points and adjacent depths.','读数超出设定范围时，船会在周围加测几个点，再复测相邻水层，确认异常范围。')],
+ [t('Recheck the area','局部复测'),t('If two sites differ, check the midpoint. If two layers differ, sample between them.','同层两点读数差异大，就在两点中间补测。同一位置两层差异大，就补测中间水层。')],
  [t('Review the results','复核与处置'),t('The map highlights locations with repeated anomalies. The operator reviews the readings before activating a connected aerator.','在地图上查看多次复测仍异常的区域。若已接入增氧机，由现场人员确认后启动。')]
 ]
 const systems=[
  [t('Hull & propulsion','船体与推进'),[
-   [t('Sampling between the hulls','在两侧浮体之间采样'),t('Twin hulls support the deck. The probe descends near the center of the boat to limit changes in sampling depth as the hull rocks.','两侧浮体共同支撑甲板。探头从靠近船体中心的位置下放，减小船体摇晃对采样深度的影响。')],
-   [t('Tight turns near the bank','靠近岸边，也能小范围掉头'),t('Compact stern brackets keep the thrusters level with the bottom of the hulls. Adjusting their thrust independently lets the boat turn in confined spaces.','船尾双推进器与浮体底部齐平。左右推进器独立调节推力，便于在狭窄水域转向、靠近采样点。')]
+   [t('Sampling between the hulls','在两侧浮体之间采样'),t('Twin hulls support the deck. A central channel leaves space for a probe lift close to the boat’s center of motion.','两侧浮体共同支撑甲板。中央预留探头升降通道，方便靠近船体中心布置采样装置。')],
+   [t('Tight turns near the bank','靠近岸边，也能小范围掉头'),t('The thrusters sit 100 mm apart and angle outward by 8° each. Separate motor commands compensate for unequal forward and reverse thrust.','双推进器中心相距 100 mm，各向外偏约 8°。主控独立调节两侧推力，补偿正反推力差异。')]
  ]],
  [t('Navigation & control','定位与控制'),[
    [t('GPS and 10-axis IMU fusion','GPS 与十轴 IMU 融合定位'),t('A Kalman filter combines GPS and inertial data. During a GPS outage, the shore station estimates position for up to four seconds, then holds the last estimate.','上位机用卡尔曼滤波融合 GPS 与惯性数据。GPS 短时中断时，系统最多推算约 4 秒，随后保留最后的估算位置，直到定位恢复。')],
-   [t('Take over from shore','自主巡检，随时接管'),t('One controller coordinates propulsion, navigation and sampling. From shore, you can take control, stop the boat or send it back to its launch point.','船载主控协调推进、导航与采样。巡检途中可用遥控器接管、紧急停车或下达返航指令。')]
+   [t('Route planning and manual control','航线规划与遥控接管'),t('The Raspberry Pi plans routes and schedules stops. We steered by radio on the river. Autonomous navigation and obstacle avoidance still need on-water validation.','树莓派负责航线规划和采样调度。沿山河实测采用遥控驾驶，自主航行与避障仍需实船验证。')]
  ]],
  [t('Power & probes','续航与扩展'),[
-   [t('Battery options for each route','根据航程搭配电池'),t('Choose a 24 V pack with 12,000 or 16,000 mAh. The solar panel supplements daytime power. Runtime varies with speed, probe load and time at each stop.','按航程、探头功耗和驻留时间选择 24 V 标准版（12,000 mAh）或长续航版（16,000 mAh）电池。太阳能上盖可在日间辅助补能，实际续航随航速和作业负载变化。')],
+   [t('Battery options for each route','根据航程搭配电池'),t('Choose a 24 V pack with 12,000 or 16,000 mAh. The battery is housed separately from the controller. Runtime varies with speed, probe load and time at each stop.','按航程、探头功耗和驻留时间选择 24 V 标准版（12,000 mAh）或长续航版（16,000 mAh）电池。电池与主控分舱安装，实际续航随航速和作业负载变化。')],
    [t('Five dedicated probe ports','五个接口，搭配不同探头'),t('Five ports are reserved for water quality probes. We check power and communication requirements for each combination.','导航和控制使用独立接口，五个外接位都留给水质探头。每组搭配均需核对供电和通信协议。')]
  ]]
 ]
@@ -73,7 +73,7 @@ function surveyGraphic(){
 
 export function technologyTour(){
  return `<section class="ps-scroll ts-tour" id="survey-process"><div class="ps-pin"><div class="survey-demo" data-step="0">
- <header><h1>${t('Automated surveys','智能巡检')}</h1>
+ <header><h1>${t('Survey planning','智能巡检方案')}</h1>
  <h2>${t('How does Pool Sentinel verify unusual readings?','发现水质异常，如何复核？')}</h2></header>
  <div class="ts-controls">${steps.map(([title,copy],i)=>`<div class="ts-row">
  <h3><button data-check="${i}" aria-controls="ts-detail-${i}" aria-expanded="${i===0}"><span>0${i+1}</span>${title}

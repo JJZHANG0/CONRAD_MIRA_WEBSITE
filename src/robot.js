@@ -7,7 +7,7 @@ const views = [
     description: t('Pool Sentinel twin-hull survey robot','Pool Sentinel 双体巡测机器人'),
     points: [
       [t('Choose what to measure','按需搭配探头'),t('Fit up to five probes for each survey.','五个独立接口，按需组合水质探头。')],
-      [t('Autonomous surveys','自主巡检，随时接管'),t('The boat follows your route. Use the remote to take control, stop the boat or bring it back.','机器人沿预设航线自主巡检。需要时，可遥控接管、紧急停车或下达返航指令。')],
+      [t('Route planning and manual override','规划航线，随时接管'),t('Plan the route and sampling stops. Take the helm by radio to change course, stop or return to shore.','预设巡检航线和采样点。需要时，可遥控接管、紧急停车或驶回岸边。')],
       [t('Geotagged readings','读数对应采样位置'),t('See each reading on the route and plan where to sample again.','沿航迹查看水质读数，找出需要复测的区域。')]
     ]
   },
@@ -15,9 +15,9 @@ const views = [
     label:t('Exploded view','分层展开'),
     description:t('Deck, electronics, twin hulls and thrusters shown separately','上盖、控制舱、双浮体与推进器分层示意'),
     points:[
-      [t('Solar deck','太阳能上盖'),t('The solar panel and antenna mounts occupy separate sections of the deck.','太阳能板与天线分区布置，后部独立安装座留出维护空间。')],
-      [t('Electronics bay','集成控制舱'),t('Navigation, radio and probe connections sit above the waterline.','导航、通信与采集接口集中在水线以上，方便检查和维护。')],
-      [t('Twin hulls','双体浮台'),t('Probes descend through the gap between the hulls.','两侧浮体支撑甲板，中央留出探头下放空间。')]
+      [t('Camera mount','相机安装位'),t('A clear cover supports the camera housing above the bow.','透明舱盖上方设有相机支架，镜头朝向船头。')],
+      [t('Electronics bay','集成控制舱'),t('A separate battery box sits behind the electronics bay.','电控舱与电池盒前后分置，可分别开启维护。')],
+      [t('Twin hulls','双体浮台'),t('The gap between the hulls leaves room to lower a probe.','两侧浮体支撑甲板，中央留出探头下放空间。')]
     ]
   },
   {
@@ -26,7 +26,7 @@ const views = [
     points:[
       [t('Low-profile mounts','紧凑安装'),t('Short stern brackets align the thrusters with the bottom of the hulls.','船尾支架紧贴甲板下方，推进器最低点与浮体底部齐平。')],
       [t('Independent thrust','独立调速'),t('Equal thrust keeps the boat straight. Varying the thrust turns the boat.','直航时两侧协同推进，转弯时通过左右推力差改变航向。')],
-      [t('Tight turns','小范围转向'),t('Opposing thrust limits forward drift in a tight turn.','两侧反向配合，减少转向时的前移，便于在狭窄水域调头。')]
+      [t('Tight turns','小范围转向'),t('The controller compensates for differences in forward and reverse thrust.','控制器对正反推力差异做补偿，减轻转弯时的后退趋势。')]
     ]
   }
 ]
@@ -40,7 +40,7 @@ const systems = [
    t('Five probe ports are separate from navigation and communications. Pair each measurement with its sampling location to compare sites or depths.','五个探头接口独立于定位和通信接口。将水质读数与点位对应，便于比较不同区域和水层。')],
   ['radio',t('Remote control','遥控接管'),t('Manual override','手动干预'),
    'M8 15h28l4 20q0 5-5 3l-7-7H16l-7 7q-5 2-5-3ZM15 20v8m-4-4h8m10-2h1m3 5h1M17 10q5-5 10 0M13 6q9-8 18 0',
-   t('During an autonomous survey, the operator can take over with the remote, stop immediately or return the boat to its launch point.','自主巡检期间，现场人员可通过遥控器接管航向，必要时紧急停车或让机器人返回出发点。')],
+   t('At the river, we steered by radio. The receiver also supports manual override and an emergency stop.','沿山河实测时，团队在岸上遥控样船。巡测途中可以随时接管航向或紧急停车。')],
   ['drive',t('Propulsion','动力系统'),t('Twin thrusters','双推进器'),
    'M22 3a19 19 0 1 0 .01 0M22 18a4 4 0 1 0 .01 0M19 19q-7-12 2-11 6 0 2 10m3 2q12-6 10 2-1 6-10 2m-2 2q5 11-3 10-6 0-1-10m-2-2q-12 6-10-2 1-6 10-2',
    t('The controller adjusts the two thrusters independently for straight runs, gentle course corrections and tight turns.','主控分别调节左右推进器的推力，完成直航、航向微调和小范围转向。')],
@@ -80,6 +80,7 @@ export function robot(){
     <div class="rf-showroom">
       <div class="rf-studio">
         <div class="rf-device" role="img" data-vessel></div>
+        <button class="detail-trigger" data-detail aria-haspopup="dialog">${t('View assembly drawing','查看整机爆炸图')} ↗</button>
         <div class="rf-rotate">${icon('M17 27l-6-5 6-5m-5 5h20M27 17l6 5-6 5M7 17C-1 31 43 36 39 18')}${t('Drag to rotate','拖动旋转')}</div>
       </div>
       <div class="rf-specs">${views.map(({points})=>`<div class="rf-points" aria-hidden="true">${points.map(([title,body],i)=>`<article><span>0${i+1}</span><div><h2>${title}</h2><p>${body}</p></div></article>`).join('')}</div>`).join('')}</div>

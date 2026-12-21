@@ -66,6 +66,81 @@ export function studioScene(renderer,shadows=true,light=null){
   }
   return scene
 }
+// Keep this finish local to the river scene. Studio and exploded views
+// share the original CAD buffers and need unoccluded component surfaces.
+function outdoorFinish(boat,bank){
+  const materials=new Map()
+  boat.traverse(mesh=>{
+    if(!mesh.isMesh || !mesh.material.isMeshStandardMaterial)return
+    const original=mesh.material
+    if(!materials.has(original)){
+      const mat=original.clone()
+      const kind=({'Moulding':1,'Powder coat':2,'Acrylic':3})[mat.name]||0
+      mat.customProgramCacheKey=()=> 'outdoor-'+kind
+      mat.onBeforeCompile=program=>{
+        program.uniforms.bank={value:bank}
+        program.vertexShader='varying vec3 objectPoint;\n'+program.vertexShader.replace('#include <begin_vertex>',`
+          #include <begin_vertex>
+          objectPoint=position;`)
+        program.fragmentShader=`
+          varying vec3 objectPoint;
+          uniform sampler2D bank;
+          float boxOcclusion(vec2 q,vec2 halfSize,float radius){
+            return exp(-length(max(abs(q)-halfSize,vec2(0.)))/radius);
+          }
+          float grain(vec3 p){
+            vec3 k=fract(floor(p)*vec3(.107,.113,.137));
+            k+=dot(k,k.yzx+19.19);
+            return fract((k.x+k.y)*k.z);
+          }
+        `+program.fragmentShader.replace('#include <opaque_fragment>',`
+          vec3 pt=objectPoint;
+          float fleck=grain(pt*1.34)-.5;
+          vec3 view=normalize(vViewPosition);
+          vec3 reflected=inverseTransformDirection(reflect(-view,normal),viewMatrix);
+          float u=atan(reflected.x,reflected.z)*.31831+.5;
+          float v=.89+.095*sin(reflected.y*8.+fleck*.035);
+          vec3 trees=texture2D(bank,vec2(u,v)).rgb;
+          float horizon=smoothstep(-.08,.50,reflected.y+.1*sin(u*9.)+.05*cos(u*18.));
+          vec3 sky=mix(.45*trees*trees,vec3(.69,.79,.93),horizon);
+          float fres=pow(1.-abs(dot(normal,view)),3.);
+          #if FINISH == 1
+            // Rounded lacquered pontoons darken where they meet the deck.
+            float seat=boxOcclusion(pt.xz,vec2(152.,156.),15.);
+            outgoingLight*=.75+.065*fleck;
+            outgoingLight=mix(outgoingLight,sky,.095+.26*fres);
+            outgoingLight*=1.-.63*seat*smoothstep(22.,65.,pt.y);
+            outgoingLight*=mix(.45,1.,smoothstep(8.,32.,pt.y));
+            outgoingLight*=1.-.18*exp(-abs(pt.z-10.)*1.3);
+          #elif FINISH == 2
+            // Millimetre-scale contact beneath enclosures and screw heads.
+            float front=boxOcclusion(pt.xz-vec2(0.,-76.),vec2(108.,77.),9.);
+            float back=boxOcclusion(pt.xz-vec2(0.,85.),vec2(97.,65.),9.);
+            float ao=1.-.65*max(front,back);
+            if(pt.y>74.)ao=.69+.31*smoothstep(77.,121.,pt.y);
+            if(pt.y>125.)ao=1.-.24*exp(-abs(pt.y-127.)*.48);
+            outgoingLight*=ao*(.85+fleck*.036);
+          #elif FINISH == 3
+            float contact=boxOcclusion(pt.xz-vec2(0.,-76.),vec2(24.,21.),8.);
+            vec2 rim=vec2(103.,72.)-abs(pt.xz-vec2(0.,-76.));
+            float lip=1.-smoothstep(0.,6.,min(rim.x,rim.y));
+            float glint=smoothstep(.5,.95,reflected.y);
+            outgoingLight=(.012+(.11+.33*glint)*sky+.15*trees+.24*lip)*(1.-.80*contact);
+            diffuseColor.a=clamp(.24+.53*fres+.18*glint+.2*lip,.24,.88);
+          #else
+            outgoingLight*=.92+fleck*.056;
+            outgoingLight+=.12*fres*sky;
+            if(pt.y<125.&&pt.y>80.&&abs(pt.x)<92.&&abs(pt.z+76.)<63.)outgoingLight*=.35;
+            if(pt.y<90.)outgoingLight*=.69+.31*smoothstep(72.,87.,pt.y);
+          #endif
+          #include <opaque_fragment>`)
+        program.defines.FINISH=kind
+      }
+      materials.set(original,mat)
+    }
+    mesh.material=materials.get(original)
+  })
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 async function mount(el) {
   const inspecting=el.classList.contains('rf-device')
@@ -73,16 +148,27 @@ async function mount(el) {
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
   const [cad,light]=await Promise.all([parts(),studioLight()])
   const compact=matchMedia('(max-width:799px), (pointer:coarse)').matches
-  const scene=studioScene(renderer,!compact || inspecting,light)
-  const camera=new T.OrthographicCamera(-400,400,300,-300,1,10000)
+  const scene=studioScene(renderer,hero || !compact || inspecting,light)
+  const camera=hero?new T.PerspectiveCamera(34,1,20,12500):new T.OrthographicCamera(-400,400,300,-300,1,10000)
+  const target=new T.Vector3(0,hero?85:68,0)
   camera.position.set(1030,710,-810)
   if(hero){
-    const target=new T.Vector3(0,68,0)
-    camera.position.sub(target).multiplyScalar(2.75).add(target)
+    camera.position.set(845,557,-963)
+    scene.environmentIntensity=.49
+    renderer.toneMappingExposure=.92
+    const [sun,sky,ambient]=scene.children
+    sun.position.set(-320,410,-150)
+    sun.color.setHex(0xfff2df)
+    sun.intensity=2.75
+    sun.shadow.radius=3
+    sky.color.setHex(0xe4ecff)
+    sky.intensity=.78
+    ambient.intensity=.42
   }
-  camera.lookAt(0,68,0)
-  const sea=hero?water(scene):null
+  camera.lookAt(target)
+  const sea=hero?water(scene,renderer,camera,compact):null
   const {boat,levels,glow}=assemble(cad)
+  if(hero)outdoorFinish(boat,sea.trees)
   scene.add(boat)
   let w,h,time=0,offset=0,angle=0,pointer=null,last=0,open=0,visible=false,raf=0
   const section=el.closest('section')
@@ -92,7 +178,7 @@ async function mount(el) {
   if(inspecting)boat.rotation.order="YXZ"
   let stern=0
   function pose(){
-    offset=el.dataset.pose==='stern'?Math.atan2(1030,-810)-.18:el.dataset.pose==='expanded'?1.55:0
+    offset=el.dataset.pose==='stern'?Math.atan2(1030,-810)-.18:el.dataset.pose==='expanded'?-1.26:0
     angle=offset+Math.atan2(Math.sin(angle-offset),Math.cos(angle-offset))
     pointer=null
     settling=false
@@ -111,12 +197,16 @@ async function mount(el) {
     if(ratio!==renderer.getPixelRatio())renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false)
     const mobile=w<800
-    const scale=hero?Math.min(w*(mobile?.79:.455),h*(mobile?.87:.79))/530:inspecting?Math.min(w*.92/550,h*.96/455):Math.min(w*.84,h*1.19)/570
-    const x=hero&&!mobile?.69:.5, y=hero?(mobile?.55:.49):.515
-    camera.left=-x*w/scale;camera.right=(1-x)*w/scale
-    camera.top=y*h/scale;camera.bottom=(y-1)*h/scale
+    const scale=hero?Math.min(w*(mobile?.84:.477),h*(mobile?.87:.79))/530:inspecting?Math.min(w*.92/550,h*.96/455):Math.min(w*.84,h*1.19)/570
+    const x=hero&&!mobile?.69:.5, y=hero?(mobile?.52:.46):.515
+    if(hero){
+      camera.fov=T.MathUtils.radToDeg(2*Math.atan(h/(2*scale*camera.position.distanceTo(target))))
+      camera.setViewOffset(w,h,(.5-x)*w,(.5-y)*h,w,h)
+    }else{
+      camera.left=-x*w/scale;camera.right=(1-x)*w/scale
+      camera.top=y*h/scale;camera.bottom=(y-1)*h/scale
+    }
     camera.updateProjectionMatrix()
-    sea?.resize(w,h,x,1-y-90*scale/h,scale)
     request()
   }
   const chapter=el.closest('.ps-scroll,.ps-cover')
@@ -153,14 +243,14 @@ async function mount(el) {
     stern+=(rear-stern)*blend
     if(inspecting){
       const scale=Math.min(w*.92/550,h*.96/455)
-      const expandedScale=Math.min(w*.94/610,h*.92/722)
-      const sternScale=Math.min(w*.85/366,h*.82/270)
+      const expandedScale=Math.min(w*.96/640,h*.94/758)
+      const sternScale=Math.min(w*.85/366,h*.82/333)
       boat.scale.setScalar(1 + (expandedScale/scale-1)*open + (sternScale/scale-1)*stern)
     }
-    boat.rotation.x=-stern*.49
-    boat.rotation.y=angle+(hero?-.08:.18)+.105*Math.sin(time*.42)
+    boat.rotation.x=hero?.012*Math.sin(time*.96): -stern*.49
+    boat.rotation.y=angle+(hero?-.18:.18)+(.105-.065*open)*Math.sin(time*.42)
     boat.rotation.z=.01*Math.sin(time*.83)
-    boat.position.y=3.5*Math.sin(time*1.13)+(inspecting?68*(1-boat.scale.x)+13*stern*boat.scale.x+22*open:0)
+    boat.position.y=3.5*Math.sin(time*1.13)+(inspecting?68*(1-boat.scale.x)-17*stern*boat.scale.x+9*open:0)
     separate(levels,open)
     if(el.dataset.tint)glow.color.set(el.dataset.tint)
     sea?.update(time,boat.rotation.y,settling&&!paused?change:0,dt)

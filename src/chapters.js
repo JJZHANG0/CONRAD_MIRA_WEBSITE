@@ -6,6 +6,7 @@ function initSequence(header,reduce){
  const panels=sections.map(s=>s.querySelector('.ps-pin,.af-hero,.af-dock'))
  const pins=panels.filter(el=>el.classList.contains('ps-pin'))
  const opening=sections[0].matches('.ps-opening')
+ const dock=document.querySelector('.ps-closing .af-dock')
  let current=-1, running=false, frame=0, edge=0
  function sync(){
    frame=0
@@ -15,7 +16,7 @@ function initSequence(header,reduce){
    for(let j=1;j<sections.length;j++){
      // The hero and probe showcase span a full screen between anchors.
      // The inner chapters are already aligned with the ordinary tab rhythm.
-     const offset=opening&&(j===1||j===sections.length-1)?edge:0
+     const offset=opening&&(j===1||sections[j].classList.contains('ps-closing'))?edge:0
      const slack=current===j?18:0
      if(sections[j].getBoundingClientRect().top>y+offset+slack+1)break
      i=j
@@ -54,6 +55,8 @@ function initSequence(header,reduce){
      if(parseFloat(getComputedStyle(sections[0]).marginBottom)<0)edge=0
      const top=Math.min(0,innerHeight-panels[0].offsetHeight)
      sections[0].style.setProperty('--hero-top',top+'px')
+     // A tall probe selector must reach its last row before photos take over.
+     if(dock)dock.style.setProperty('--dock-height',dock.offsetHeight+'px')
    }
    if(frame)cancelAnimationFrame(frame)
    sync()
@@ -93,9 +96,9 @@ export function initChapters(){
  initSequence(header,reduce)
  const items=document.querySelectorAll([
    'main .af-hero', 'main .af-dock', 'main > .ps-scroll .ps-pin',
-   'main > .ps-intro', 'main > .inquiry',
+   'main > .ps-intro', 'main > .inquiry', '.drawing-board', 'main > .workshop', '.river-report > section',
    'main > .ps-faq','main > .contact-layout', 'main > .rf-manifest',
-   'main > .rf-people','main > .rf-partner','#ps-selection > fieldset'
+   'main > .rf-partner','#ps-selection > fieldset'
  ].join(','))
  let frame=0
  const visible=new Set()

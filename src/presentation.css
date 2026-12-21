@@ -398,22 +398,11 @@ h1,h2,.af-progress h3{color:var(--sand)}
  .ps-map #depthOutput strong{line-height:1.1}
 }
 
-/* Show the same hull while WebGL loads and on devices without a 3D context. */
-.af-hero .ocean[data-vessel]{
- background:
-  url('/vessel.webp') 140% 51% / 79% auto no-repeat,
-  radial-gradient(ellipse 30% 20% at 69% 65%,#70b0cc52,transparent),
-  radial-gradient(ellipse 27% 13% at 69% 65%,transparent 82%,#70b0cc70 83%,transparent 84%),
-  var(--night)
-}
+/* The still and the live view use the same camera, daylight and river. */
+.af-hero .ocean[data-vessel]{background:var(--night) url('/field/river-hero.webp') 69% 46% / cover no-repeat}
+.af-hero .ocean.rendered canvas{transition:none}
 @media(max-width:799px){
- .af-hero .ocean[data-vessel]{
-  background:
-   url('/vessel.webp') center 54% / min(134%,92svh) auto no-repeat,
-   radial-gradient(ellipse 52% 24% at 50% 67%,#70b0cc52,transparent),
-   radial-gradient(ellipse 49% 14% at 50% 67%,transparent 82%,#70b0cc70 83%,transparent 84%),
-   var(--night)
- }
+ .af-hero .ocean[data-vessel]{background-image:url('/field/river-phone.webp');background-position:50% 52%}
 }
 
 /* Shared controls and the homepage scroll cue */

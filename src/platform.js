@@ -1,5 +1,6 @@
 import {scrollSteps,waterMap,initMap} from './survey.js'
 import './platform.css'
+import {fieldChapter} from './field.js'
 import {route} from './landscape.js'
 import {probe} from './probe.js'
 import {bundles,sensors,t,language,kitIndex} from './catalog.js'
@@ -13,8 +14,8 @@ function hero(){
    <div class="ocean" role="img" aria-label="${t('Pool Sentinel twin-hull survey robot','Pool Sentinel 双体巡测机器人')}" data-vessel></div>
    <div class="af-lead">${label('POOL SENTINEL  /  MODULAR SURVEY ROBOT','POOL SENTINEL  /  模块化水质巡测机器人')}
     <h1>${t('One boat. <br><span>A clearer view <br>at every depth.</span>','一艘船，<br><span>读懂一片水。</span>')}</h1>
-    <p>${t('Pool Sentinel measures water quality at multiple depths along a planned route and flags locations that need a closer look.','从水面到池底，按计划巡测，沿途分层采样。<br>将异常标在地图上，让下一次复测更有方向。')}</p>
-    <div class="af-links"><a class="button af-primary" href="#solutions">${t('Explore applications','选择场景方案')}${arrow}</a><a class="af-more" href="#sensors">${t('Choose probes','选择探头')}${arrow}</a></div>
+    <p>${t('Follow the boat from shore, compare water quality at different depths and see where to sample next.','在岸上看航迹，沿途采集不同水层的读数。<br>把变化标在地图上，找到下一次复测的位置。')}</p>
+    <div class="af-links"><a class="button af-primary" href="#solutions">${t('Explore applications','选择场景方案')}${arrow}</a><a class="af-more" href="#field">${t('Field test','实船测试')}${arrow}</a></div>
    </div>
    <div class="af-hero-foot"><a class="explore-cue" href="#solutions"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="21" opacity=".38"/><path d="M3 24a21 21 0 0 1 42 0" stroke-width="1.7"/><g stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13v20m-8-8 8 8 8-8"/></g></svg>${t('EXPLORE MORE','下滑探索更多')}</a><div>${t('Drag to rotate','拖动旋转')}<button data-reset aria-label="${t('Reset view','重置角度')}">↺</button></div></div>
   </section>`
@@ -24,6 +25,7 @@ export function home(){
    <div class="ps-cover ps-opening"><div class="ps-track">${hero()}</div></div>
    ${solutions()}${report()}${waterMap()}
    <div id="sensors" class="ps-cover ps-closing"><div class="ps-track">${dock()}</div></div>
+   ${fieldChapter()}
  </main>`
 }
 function solutions(){

@@ -137,7 +137,6 @@ export async function init() {
     deck: new THREE.MeshPhysicalMaterial({ color: 0x536d78, metalness: 0.56, roughness: 0.34, clearcoat: 0.35, envMapIntensity: 0.75 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x081219, metalness: 0.75, roughness: 0.26 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x8fa8ae, metalness: 0.92, roughness: 0.2 }),
-    solar: new THREE.MeshPhysicalMaterial({ color: 0x0b3156, metalness: 0.45, roughness: 0.18, clearcoat: 0.85, clearcoatRoughness: 0.12 }),
     cyan: new THREE.MeshBasicMaterial({ color: PALETTE.cyan, toneMapped: false }),
   };
 

@@ -1,6 +1,6 @@
 import {configure,initConfig} from './configure.js'
 import './styles.css';
-import { home, dock, activate, report } from './platform.js';
+import { home, dock, activate } from './platform.js';
 
 import './customer.css';
 import './presentation.css';
@@ -18,6 +18,8 @@ const page = document.body.dataset.page;
 import {language,hasLanguageChoice} from './language.js'
 import {faq,contact,initContact} from './services.js'
 import './services.css'
+import {fieldReport,hardware,initField} from './field.js'
+import './field.css'
 const t = (en, zh) => language === 'zh' ? zh : en;
 const href = (name) => `./${name === 'home' ? 'index' : name}.html?lang=${language}`;
 const arrow = '<span aria-hidden="true">↗</span>';
@@ -27,11 +29,11 @@ document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
 const pageNames = {
  index:['Home','首页'],prototype:['Product','产品'],applications:['Solutions','解决方案'],
  technology:['Technology','技术'],product:['Sensors','传感器'],explore:['3D water quality map','3D 水质地图'],
- team:['Team','团队'],impact:['Survey results','巡测成果'],contact:['Services','服务'],configure:['Customize your boat','定制整机']
+ team:['Team','团队'],impact:['Field results','实测记录'],contact:['Services','服务'],configure:['Customize your boat','定制整机']
 }
 document.title = page==='index' ? 'Pool Sentinel · ReForm' : `${t(...pageNames[page])} — Pool Sentinel · ReForm`
 const mainPages=['prototype','applications','technology','team','contact']
-const techPages=['technology','product','explore']
+const techPages=['technology','product','explore','impact']
 const currentPage=page==='configure'?'applications':techPages.includes(page)?'technology':page
 function navLinks(pages){
  return pages.map(p=>`<a href="${href(p)}" ${p===currentPage?'aria-current="'+(p===page?'page':'true')+'"':''}>${t(...pageNames[p])}</a>`).join('')
@@ -51,8 +53,10 @@ function header() {
  <nav id="mobileNav" class="mobile-nav" hidden aria-label="${t('Mobile navigation','移动端导航')}">${navLinks(['index',...mainPages])}</nav>`
 }
 function techNav(){
- const labels=[t('Overview','技术概览'),t('Sensors','传感器'),t('3D water quality map','3D 水质地图')]
- return `<nav class="rf-tech-nav" aria-label="${t('Technology','技术')}">${techPages.map((p,i)=>`<a href="${href(p)}" ${page===p?'aria-current="page"':''}>${labels[i]}</a>`).join('')}</nav>`
+ const labels=[t('Overview','技术概览'),t('Sensors','传感器'),t('<span class="full-map-title">3D water quality map</span><span class="short-map-title">3D map</span>','3D 水质地图'),t('Field results','实测记录')]
+ const entries=techPages.map((p,i)=>`<a href="${href(p)}" ${page===p?'aria-current="page"':''}>${labels[i]}</a>`)
+ entries.splice(1,0,`<a class="hardware-link" href="${href('technology')}#hardware">${t('Exploded view','爆炸图')}</a>`)
+ return `<nav class="rf-tech-nav" aria-label="${t('Technology','技术')}">${entries.join('')}</nav>`
 }
 function footer() {
  return `${page==='index'?`<div class="ps-return"><a href="#main">${t('Back to top','返回顶部')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v15"/></svg></a></div>`:''}
@@ -75,20 +79,21 @@ function languageDialog() {
  <div class="language-options">${[['en','English'],['zh','简体中文']].map(([id,name])=>`<button data-language="${id}" lang="${id}" class="language-option ${language===id?'selected':''}" ${language===id?'autofocus':''}><strong>${name}</strong><span aria-hidden="true">${id===language?'✓':'→'}</span></button>`).join('')}</div>
  <small class="dialog-note">${t('You can change this anytime in the navigation.','你可以随时在导航栏中切换语言。')}</small></dialog>`;
 }
-function prototype(){return '<main id="main" class="af-page">'+robot()+'</main>'}
+function prototype(){return '<main id="main" class="af-page">'+robot()+hardware()+'</main>'}
 function product(){return '<main id="main" class="af-page rf-sensors">'+techNav()+dock(true)+faq()+'</main>'}
 function technology(){
  return `<main id="main" class="ps-page rf-tech">
  ${techNav()}
  ${technologyTour()}
+ ${hardware()}
  ${cta()}</main>`
 }
 function cta(){return `<div class="ps-cta">${link('applications','Customize your boat','定制整机','button af-primary')}${link('contact','Contact us','联系我们')}</div>`}
 function impact(){
- return `<main id="main" class="ps-page"><div class="ps-intro"><h1>${t('What can a survey reveal?','巡检能带来哪些改变？')}</h1><p>${t('Use field records to evaluate coverage, time spent on inspections and the energy used for aeration.','对比同一水域的巡检记录，了解覆盖范围、人员投入和增氧用电的变化。')}</p></div>
- ${report()}${cta()}</main>`
+ return `<main id="main" class="af-page field-page">${techNav()}
+ ${fieldReport()}${cta()}</main>`
 }
-function explore(){return '<main id="main" class="af-page ps-map-page">'+techNav()+waterMap(true)+'</main>'}
+function explore(){return '<main id="main" class="af-page ps-map-page">'+techNav()+waterMap(true)+'<div class="river-next">'+link('impact','View the field recording','查看沿山河实测回放')+'</div></main>'}
 // Start the CAD file and environment in parallel with Three.js, after the
 // HTML, critical styles and navigation script have had the network to themselves.
 if(['index','prototype','product','explore'].includes(page)){
@@ -115,7 +120,7 @@ dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dia
 document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => { const next = button.dataset.language; rememberLanguage(next); if(next === language) closeLanguage(); else { const url = new URL(location.href); url.searchParams.set('lang',next); location.assign(url); } }));
 if(page==='index'&&!hasLanguageChoice)openLanguage()
 if(page==='contact')initContact()
-activate();
+activate();initField()
 if(page==='prototype')initRobot()
 if(page==='technology')initTechnology()
 if(page==='configure'||page==='applications')initConfig()

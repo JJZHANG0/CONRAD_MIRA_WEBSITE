@@ -2,8 +2,7 @@ import {t} from './catalog.js'
 
 // The scroll distance belongs to the document. Vertical swipes, wheel, keyboard
 // and scrollbar dragging all advance the same timeline, including in reverse.
-export function scrollSteps(section, selector, render){
- const pin=section.querySelector('.ps-pin')
+export function scrollSteps(section, selector, render, pin=section.querySelector('.ps-pin')){
  const tabs=[...section.querySelectorAll(selector)]
  section.style.setProperty('--travel',tabs.length-.45)
  let active=-1, frame=0, top=0, step=1, advance=.23
@@ -17,15 +16,16 @@ export function scrollSteps(section, selector, render){
  }
  function sync(){
   frame=0
+  if(step===0&&active>=0)return
   const distance=top-section.getBoundingClientRect().top
-  select(Math.max(0,Math.min(tabs.length-1,Math.floor(distance/step+advance))))
+  select(step?Math.max(0,Math.min(tabs.length-1,Math.floor(distance/step+advance))):0)
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  function measure(){
   const style=getComputedStyle(pin)
   top=parseFloat(style.top)
   advance=parseFloat(style.getPropertyValue('--advance'))||.23
-  step=Math.max(1,(section.offsetHeight-pin.offsetHeight)/(tabs.length-.45))
+  step=Math.max(0,(section.offsetHeight-pin.offsetHeight)/(tabs.length-.45))
   schedule()
  }
  const resize=new ResizeObserver(measure)
@@ -34,13 +34,17 @@ export function scrollSteps(section, selector, render){
  addEventListener('scroll',schedule,{passive:true})
  addEventListener('resize',measure)
  addEventListener('pageshow',measure)
- tabs.forEach((button,i)=>button.addEventListener('click',()=>{
-  const y=scrollY+section.getBoundingClientRect().top-top+i*step
-  window.scrollTo({top:Math.round(y),behavior:'instant'})
+ function go(i){
+  if(step){
+   const y=scrollY+section.getBoundingClientRect().top-top+i*step
+   window.scrollTo({top:Math.round(y),behavior:'instant'})
+  }
   select(i)
- }))
+ }
+ tabs.forEach((button,i)=>button.addEventListener('click',()=>go(i)))
  measure()
  sync()
+ return go
 }
 
 const metrics=[['do','Dissolved oxygen','溶解氧','mg/L'],['temp','Temperature','水温','°C'],['ph','pH','酸碱度','pH']]
@@ -55,7 +59,7 @@ export function waterMap(page=false){
    <div id="loadingScreen">${t('Loading the water map…','正在载入水质地图…')}</div>
   </div>
   <div class="ps-measure">
-   <div class="ps-depth-line"><span>${t('Current depth','当前深度')}</span><span id="depthOutput"><strong>0.0</strong> m</span></div>
+   <div class="ps-depth-line"><span>${t('Simulated depth','模拟采样深度')}</span><span id="depthOutput"><strong>0.0</strong> m</span></div>
    <div class="ps-metrics">${metrics.map(([key,en,cn,unit],i)=>`<button class="metric" data-metric="${key}" aria-pressed="${i===0}"><span>${t(en,cn)}</span><strong id="${key}Value">—</strong><small>${unit}</small></button>`).join('')}</div>
    <div class="ps-legend"><span id="legendMetric"></span><div></div><span class="legend-labels"><span></span><span></span></span></div>
   </div>

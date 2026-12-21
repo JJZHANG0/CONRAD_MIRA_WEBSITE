@@ -3,7 +3,7 @@ import {bundles,sensors,t,language,kitIndex} from './catalog.js'
 
 const tiers=[
  {name:t('Manual control','遥控巡检'),note:t('Steer from shore and follow readings as you go.','岸边操控，沿途查看水质读数。')},
- {name:t('Autonomous surveys','自主巡检'),note:t('Follow a planned route and sample at set depths. Take control or recall the boat at any time.','沿设定航线自主巡检，按指定深度采样，支持遥控接管和返航。')},
+ {name:t('Autonomous surveys','自主巡检'),note:t('Plan routes and sampling stops. Confirm suitability for autonomous operation at your site.','规划航线和采样任务，自主航行与返航需结合现场条件验证。')},
  {name:t('Targeted resampling','智能复测'),note:t('Recheck unusual readings at nearby locations and depths, then alert the operator.','发现异常后加密周边采样，跨深度复测并提醒。')}
 ]
 const aeration=[
