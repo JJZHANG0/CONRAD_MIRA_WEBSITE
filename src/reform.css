@@ -221,6 +221,37 @@
 @media(max-width:720px){
  .rf-partner h2,.rf-system-head h2{font-size:28px}
 }
+/* Portraits and team responsibilities */
+.rf-members{margin-inline:var(--ps-pad);padding:clamp(24px,2.8vw,50px) 0 clamp(48px,5vw,92px)}
+.rf-members h2{display:flex;align-items:center;gap:1.2em;margin:0 0 clamp(24px,2.2vw,42px);font:560 clamp(23px,1.85vw,32px)/1.3 var(--reading-font);color:var(--sand)}
+.rf-members h2:before,.rf-members h2:after{content:"";height:1px;flex:1;background:var(--ps-line)}
+.rf-directory{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:6%}
+.rf-headshots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin:auto;width:100%;max-width:560px;row-gap:12px}
+.rf-headshot{width:33.33%;aspect-ratio:1.03;display:flex;justify-content:center;overflow:hidden;
+ mask-image:linear-gradient(transparent,#000 10%,#000 68%,transparent 100%)}
+.rf-headshot img{width:111%;height:100%;max-width:none;flex:none;object-fit:cover;object-position:50% 0;
+ mask-image:radial-gradient(ellipse 46% 57% at 50% 47%,#000 51%,transparent 99%)}
+.rf-headshot img[src$="/molina.webp"]{width:88%;margin-top:4%;mask-image:radial-gradient(ellipse 50% 56% at 50% 46%,#000 58%,transparent 100%)}
+.rf-member{display:grid;grid-template-columns:max-content 1fr;align-items:baseline;gap:6px 0;padding:clamp(16px,1.35vw,26px) 0}
+.rf-member+.rf-member{border-top:1px solid var(--ps-line)}
+.rf-member h3{margin:0;font-size:clamp(22px,1.65vw,28px);line-height:1.28;font-weight:580;color:#f7f7f5}
+.rf-member span{font-size:clamp(16px,1.18vw,20px);color:#95cde6;font-weight:550;line-height:1.25;margin-left:1em;padding-left:1em;border-left:1px solid #70b0cc70}
+.rf-member p{grid-column:1/-1;font-size:clamp(16px,1.12vw,19px);line-height:1.55;color:var(--ps-copy);margin:0;text-wrap:balance}
+.rf-member p:lang(zh){word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:1000px){
+ .rf-directory{grid-template-columns:1fr;gap:clamp(18px,4vw,32px);margin:auto;max-width:660px}
+ .rf-headshots{max-width:420px}
+ .rf-members{padding-bottom:24px}
+}
+@media(max-width:520px){
+ .rf-member h3{font-size:20px}
+ .rf-member span,.rf-member p{font-size:15px}
+ .rf-member span{margin-left:.7em;padding-left:.7em;text-wrap:balance}
+ .rf-headshots{row-gap:6px}
+}
+@media(max-width:375px){
+ .rf-member:lang(en) span{grid-column:1/-1;margin:0;padding:0;border:0}
+}
 /* Keep battery names and capacities together at every breakpoint. */
 .ps-config .rf-packs .ps-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ps-config .rf-packs label{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:8px 11px;height:100%}

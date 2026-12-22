@@ -29,7 +29,7 @@ npm run preview
 | technology.html | 四步交互巡检示意，滚动或点选切换船体与推进、定位与控制、续航与扩展，附双语爆炸图 |
 | applications.html | 解决方案与整机定制。支持从首页四种场景与探头组合带入选项，并导出配置单 |
 | impact.html | 沿山河现场视频、滚动或点选切换 0.5 m 与 1.2 m 层的 TDS 读数、航迹回放 |
-| team.html | ReForm 团队合照、装配及水槽测试、业务咨询 |
+| team.html | ReForm 团队合照、成员与分工、装配及水槽测试、业务咨询 |
 | explore.html | 独立三维水质地图，滚动切换视角、自动扫描与指标轮换 |
 | contact.html | 服务咨询、需求说明和常见问题 |
 
@@ -60,7 +60,7 @@ npm run preview
 - `src/survey.js` 统一场景、采样深度、产品视图、集成架构与地图视角的滚动和点选行为。地图可见时每 5 秒切换指标，手选后等待 40 秒再自动切换。
 - `src/readings.js` 给 3D 地图和无 WebGL 设备上的二维剖面提供同一套模拟读数。
 - 首次进入首页会打开语言选择菜单，选择前按浏览器语言显示中文或英文。用户选择保存在本地，页面链接携带 `?lang=en` 或 `?lang=zh`，存储不可用时仍可跨页面保留选择。
-- 团队合照使用 `public/field/reform.webp`，通过 `src/reform.css` 衔接黑色背景。首页采用透视相机和水面镜像渲染，`src/water.js` 负责动态波纹。静态首帧为 `public/field/river-hero.webp` 和 `river-phone.webp`。
+- 团队合照使用 `public/field/reform.webp`，五位成员的个人照在 `public/team/`，中英文分工在 `src/team.js`。`src/reform.css` 负责照片与背景的过渡及手机端排版。首页采用透视相机和水面镜像渲染，`src/water.js` 负责动态波纹。静态首帧为 `public/field/river-hero.webp` 和 `river-phone.webp`。
 - 联系页支持下载 UTF-8 需求说明、复制内容和在邮件应用中起草邮件。`src/services.js` 的 `contactEmail` 暂留空，页面显示邮箱占位，访客需自行确认收件人并发送。
 - 3D 读数、深度、颜色和鱼虾均为模拟展示。0–24 m 是展示尺度，不是硬件深度规格或虾塘实际深度。未宣称实测精度、续航、节能率、合作客户或获奖信息。
 - 支持系统减少动态效果设置；低性能设备自动降低渲染质量，场景离屏时停止渲染。WebGL 不可用时显示产品静态图和二维水质剖面。

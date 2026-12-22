@@ -97,7 +97,7 @@ export function initChapters(){
  const items=document.querySelectorAll([
    'main .af-hero', 'main .af-dock', 'main > .ps-scroll .ps-pin',
    'main > .ps-intro', 'main > .inquiry', '.drawing-board', 'main > .workshop', '.river-report > section',
-   'main > .ps-faq','main > .contact-layout', 'main > .rf-manifest',
+   'main > .ps-faq','main > .contact-layout', 'main > .rf-manifest', 'main > .rf-members',
    'main > .rf-partner','#ps-selection > fieldset'
  ].join(','))
  let frame=0
